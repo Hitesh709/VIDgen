@@ -21,6 +21,9 @@ npm run dev
 
 To connect the studio to a self-hosted engine, set `VITE_VIDGEN_ENGINE_URL` to the engine's HTTPS base URL in Vercel and redeploy.
 
+## Test on a free GPU
+Open [notebooks/VIDgen_CogVideoX2B_Kaggle.ipynb](notebooks/VIDgen_CogVideoX2B_Kaggle.ipynb) in Kaggle, enable Internet and a GPU accelerator, then run the notebook top to bottom. Free GPU availability is not guaranteed, and the notebook is for testing rather than permanent hosting.
+
 ## Run the independent engine
 Read [engine/README.md](engine/README.md). The engine requires a GPU host and a local CogVideoX-2B model directory. It does not download model weights automatically or call a hosted inference service.
 
