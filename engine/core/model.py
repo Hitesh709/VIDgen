@@ -27,26 +27,32 @@ class LocalVideoModel:
         if device == "cuda" and not torch.cuda.is_available():
             raise RuntimeError("CUDA GPU is not available on this machine.")
         dtype = torch.float16 if device == "cuda" else torch.float32
-        # local_files_only prevents accidental downloads or external model calls.
         self.pipeline = DiffusionPipeline.from_pretrained(
             str(path), torch_dtype=dtype, local_files_only=True
         )
         self.pipeline.to(device)
         return self.pipeline
 
-    def render(self, prompt: str, duration_seconds: int, output_path: Path):
+    def render(self, prompt: str, duration_seconds: int, aspect_ratio: str, style: str, output_path: Path):
         with self.lock:
             pipeline = self.load()
             signature = inspect.signature(pipeline.__call__)
             available = signature.parameters
             frames = max(8, min(96, duration_seconds * 8))
-            kwargs = {"prompt": prompt}
-            if "num_frames" in available:
-                kwargs["num_frames"] = frames
-            if "num_inference_steps" in available:
-                kwargs["num_inference_steps"] = 30
-            if "guidance_scale" in available:
-                kwargs["guidance_scale"] = 6.0
+            dimensions = {"16:9": (832, 480), "9:16": (480, 832), "1:1": (640, 640)}
+            width, height = dimensions.get(aspect_ratio, dimensions["16:9"])
+            styled_prompt = f"{prompt.strip()}, {style.lower()} visual style, coherent motion, consistent subjects"
+            kwargs = {"prompt": styled_prompt}
+            optional = {
+                "num_frames": frames,
+                "num_inference_steps": 30,
+                "guidance_scale": 6.0,
+                "width": width,
+                "height": height,
+            }
+            for key, value in optional.items():
+                if key in available:
+                    kwargs[key] = value
             result = pipeline(**kwargs)
             frame_data = getattr(result, "frames", None)
             if frame_data is None:
