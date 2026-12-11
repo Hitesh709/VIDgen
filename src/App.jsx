@@ -32,7 +32,8 @@ function App() {
       setMessage("Describe the video you want to create first.");
       return;
     }
-    const engineUrl = import.meta.env.VITE_VIDGEN_ENGINE_URL;\n    const engineBase = engineUrl ? (engineUrl.endsWith("/") ? engineUrl.slice(0, -1) : engineUrl) : "";
+    const engineUrl = import.meta.env.VITE_VIDGEN_ENGINE_URL;
+    const engineBase = engineUrl ? (engineUrl.endsWith("/") ? engineUrl.slice(0, -1) : engineUrl) : "";
     if (!engineUrl) {
       setStatus("idle");
       setMessage("VIDgen's independent engine foundation is being built. Connect your own GPU server with VITE_VIDGEN_ENGINE_URL when it is ready.");
