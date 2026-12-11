@@ -135,9 +135,9 @@ async def create_job(
     prompt = prompt.strip()
     if not prompt or len(prompt) > 1200:
         raise HTTPException(400, "Prompt must contain 1–1,200 characters.")
-    if duration_seconds not in (5, 10, 15, 30, 60):
+    if duration_seconds != 6:
         raise HTTPException(400, "Unsupported duration.")
-    if aspect_ratio not in ("16:9", "9:16", "1:1"):
+    if aspect_ratio != "3:2":
         raise HTTPException(400, "Unsupported aspect ratio.")
     if reference is not None:
         raise HTTPException(
