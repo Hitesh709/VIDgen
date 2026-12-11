@@ -110,7 +110,7 @@ function App() {
         <header className="topbar">
           <button className="mobile-menu icon-button" onClick={() => setMenuOpen(!menuOpen)} aria-label="Open menu"><Menu size={20}/></button>
           <div className="breadcrumb">Workspace <span>/</span> <strong>Studio</strong></div>
-          <div className="top-actions"><span className="status-pill"><i/> All systems ready</span><button className="help-button" onClick={() => setMessage("VIDgen Studio — create a brief and send it to your self-hosted VIDgen engine.")}>Help</button><div className="avatar small">V</div></div>
+          <div className="top-actions"><span className="status-pill"><i/> Studio online</span><button className="help-button" onClick={() => setMessage("VIDgen Studio — create a brief and send it to your self-hosted VIDgen engine.")}>Help</button><div className="avatar small">V</div></div>
         </header>
 
         <div className="content-wrap">
