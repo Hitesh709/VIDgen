@@ -19,7 +19,7 @@ npm install
 npm run dev
 ```
 
-To connect the studio to a self-hosted engine, set `VITE_VIDGEN_ENGINE_URL` to the engine's HTTPS base URL in Vercel and redeploy.
+To connect the studio to a self-hosted engine, configure `VIDGEN_ENGINE_URL` and `VIDGEN_ENGINE_TOKEN` in Vercel, and set the matching `VIDGEN_API_TOKEN` on your GPU host. The website uses a same-origin server-side proxy so the secret is never exposed in browser JavaScript. See `engine/README.md`.
 
 ## Test on a free GPU
 Open [notebooks/VIDgen_CogVideoX2B_Kaggle.ipynb](notebooks/VIDgen_CogVideoX2B_Kaggle.ipynb) in Kaggle, enable Internet and a GPU accelerator, then run the notebook top to bottom. Free GPU availability is not guaranteed, and the notebook is for testing rather than permanent hosting.
