@@ -46,13 +46,20 @@ export default async function handler(req, res) {
   headers.set("x-vidgen-token", engineToken);
 
   try {
-    const upstream = await fetch(`${engineUrl}/${enginePath}${incoming.search}`, {
-      method,
-      headers,
-      body: method === "POST" ? req : undefined,
-      ...(method === "POST" ? { duplex: "half" } : {}),
-      signal: AbortSignal.timeout(15_000),
-    });
+    const controller = new AbortController();
+    const connectTimer = setTimeout(() => controller.abort(), 15_000);
+    let upstream;
+    try {
+      upstream = await fetch(`${engineUrl}/${enginePath}${incoming.search}`, {
+        method,
+        headers,
+        body: method === "POST" ? req : undefined,
+        ...(method === "POST" ? { duplex: "half" } : {}),
+        signal: controller.signal,
+      });
+    } finally {
+      clearTimeout(connectTimer);
+    }
 
     res.statusCode = upstream.status;
     for (const name of ["content-type", "content-length", "content-disposition", "cache-control"]) {
