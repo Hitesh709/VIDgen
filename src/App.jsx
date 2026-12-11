@@ -38,8 +38,8 @@ function App() {
       setMessage("VIDgen's independent engine foundation is being built. Connect your own GPU server with VITE_VIDGEN_ENGINE_URL when it is ready.");
       return;
     }
-    if (mode === "Image to video" && !file) {
-      setMessage("Choose a reference image or video first.");
+    if (mode === "Image to video") {
+      setMessage("The image-to-video model adapter is not implemented yet. The first engine milestone is text-to-video.");
       return;
     }
     setIsGenerating(true);
