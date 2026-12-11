@@ -18,6 +18,8 @@ function App() {
   const [style, setStyle] = useState("Cinematic");
   const [mode, setMode] = useState("Text to video");
   const [status, setStatus] = useState("idle");
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [videoUrl, setVideoUrl] = useState("");
   const [message, setMessage] = useState("");
   const [file, setFile] = useState(null);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -25,13 +27,57 @@ function App() {
 
   const promptCount = useMemo(() => prompt.trim().length, [prompt]);
 
-  function generate() {
+  async function generate() {
     if (!prompt.trim()) {
       setMessage("Describe the video you want to create first.");
       return;
     }
-    setStatus("demo");
-    setMessage("Your creative brief is ready. Connect a video-generation provider to render the actual video.");
+    if (mode === "Image to video") {
+      setMessage("Image-to-video is being added next. Text-to-video is available first.");
+      return;
+    }
+    setIsGenerating(true);
+    setVideoUrl("");
+    setStatus("generating");
+    setMessage("Submitting your video request…");
+    try {
+      const start = await fetch("/api/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt: prompt.trim() })
+      });
+      const first = await start.json();
+      if (!start.ok) throw new Error(first.error || "Could not start video generation.");
+      if (first.videoUrl) {
+        setVideoUrl(first.videoUrl);
+        setStatus("done");
+        setMessage("Your video is ready.");
+        return;
+      }
+      if (!first.id) throw new Error("The provider did not return a generation ID.");
+      setMessage("Video is rendering. This can take a few minutes…");
+      for (let attempt = 0; attempt < 120; attempt += 1) {
+        await new Promise(resolve => setTimeout(resolve, 5000));
+        const check = await fetch(`/api/status?id=${encodeURIComponent(first.id)}`);
+        const result = await check.json();
+        if (!check.ok) throw new Error(result.error || "Could not check generation status.");
+        if (result.status === "succeeded" && result.videoUrl) {
+          setVideoUrl(result.videoUrl);
+          setStatus("done");
+          setMessage("Your video is ready. You can play or download it below.");
+          return;
+        }
+        if (result.status === "failed" || result.status === "canceled") {
+          throw new Error(result.error || "The video provider could not complete this request.");
+        }
+      }
+      throw new Error("This generation is taking longer than expected. Try again later.");
+    } catch (error) {
+      setStatus("error");
+      setMessage(error.message || "Video generation failed. Please try again.");
+    } finally {
+      setIsGenerating(false);
+    }
   }
 
   function chooseFile(event) {
@@ -90,7 +136,7 @@ function App() {
                 <label><span><Clapperboard size={14}/> VISUAL STYLE</span><div className="select-wrap"><select value={style} onChange={(e) => setStyle(e.target.value)}><option>Cinematic</option><option>Photorealistic</option><option>Anime</option><option>3D animation</option><option>Documentary</option><option>Vintage film</option></select><ChevronDown size={14}/></div></label>
                 <label className="ratio-field"><span><Film size={14}/> ASPECT RATIO</span><div className="ratio-options">{["16:9","9:16","1:1"].map(r => <button key={r} className={ratio === r ? "chosen" : ""} onClick={() => setRatio(r)}>{r}</button>)}</div></label>
               </div>
-              <button className="generate-button" onClick={generate}><Sparkles size={17}/> Generate video <span>↗</span></button>
+              <button className="generate-button" onClick={generate} disabled={isGenerating}><Sparkles size={17}/> {isGenerating ? "Generating…" : "Generate video"} <span>{isGenerating ? <LoaderCircle className="spin" size={16}/> : "↗"}</span></button>
               <div className="fine-print">Your idea stays yours. Generation requires a connected video provider.</div>
               {message && <div className={`notice ${status === "demo" ? "notice-info" : ""}`}><span>{status === "demo" ? <Check size={15}/> : <AudioLines size={15}/>}</span><p>{message}</p><button onClick={() => setMessage("")} aria-label="Dismiss"><X size={14}/></button></div>}
             </div>
