@@ -52,7 +52,7 @@ function App() {
       body.append("duration_seconds", String(Number.parseInt(duration, 10)));
       body.append("aspect_ratio", ratio);
       body.append("style", style);
-      if (mode === "Image to video" && file) body.append("reference", file);
+
       const start = await fetch(`${engineBase}/jobs`, { method: "POST", body });
       const first = await start.json();
       if (!start.ok) throw new Error(first.detail || first.error || "VIDgen engine could not start this job.");
