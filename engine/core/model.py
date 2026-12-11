@@ -1,4 +1,4 @@
-"""Local-only Diffusers video execution. No hosted inference API is used."""
+"""CogVideoX-2B local-only video adapter for VIDgen Engine v0.1."""
 import inspect
 import os
 from pathlib import Path
@@ -7,10 +7,14 @@ from threading import Lock
 import imageio
 import numpy as np
 import torch
-from diffusers import DiffusionPipeline
+from diffusers import CogVideoXPipeline
 
 
 class LocalVideoModel:
+    MODEL_ID = "zai-org/CogVideoX-2b"
+    FRAME_COUNT = 49
+    FPS = 8
+
     def __init__(self):
         self.pipeline = None
         self.lock = Lock()
@@ -20,7 +24,10 @@ class LocalVideoModel:
             return self.pipeline
         model_path = os.getenv("VIDGEN_MODEL_PATH", "").strip()
         if not model_path:
-            raise RuntimeError("VIDGEN_MODEL_PATH is not configured. Install model weights locally.")
+            raise RuntimeError(
+                "VIDGEN_MODEL_PATH is not configured. Download CogVideoX-2B weights "
+                "to local GPU storage and set this path."
+            )
         path = Path(model_path).expanduser().resolve()
         if not path.is_dir():
             raise RuntimeError(f"Local model directory does not exist: {path}")
@@ -28,36 +35,21 @@ class LocalVideoModel:
         if device == "cuda" and not torch.cuda.is_available():
             raise RuntimeError("CUDA GPU is not available on this machine.")
         dtype = torch.float16 if device == "cuda" else torch.float32
-        self.pipeline = DiffusionPipeline.from_pretrained(
-            str(path), torch_dtype=dtype, local_files_only=True
+        self.pipeline = CogVideoXPipeline.from_pretrained(
+            str(path),
+            torch_dtype=dtype,
+            local_files_only=True,
         )
-        self.pipeline.to(device)
+        if device == "cuda":
+            # Offload model components between CPU and GPU to fit free-tier GPUs.
+            self.pipeline.enable_model_cpu_offload()
+            self.pipeline.vae.enable_tiling()
+        else:
+            self.pipeline.to(device)
         return self.pipeline
 
     @staticmethod
-    def _to_frames(result):
-        frames = getattr(result, "frames", None)
-        if frames is None:
-            frames = getattr(result, "videos", None)
-        if frames is None:
-            raise RuntimeError(
-                "The selected local model returned no video frames. "
-                "A model-specific adapter is required for this architecture."
-            )
-
-        if isinstance(frames, torch.Tensor):
-            tensor = frames.detach().float().cpu()
-            if tensor.ndim == 5:
-                tensor = tensor[0]
-                if tensor.shape[0] in (1, 3, 4):
-                    tensor = tensor.permute(1, 2, 3, 0)
-            elif tensor.ndim != 4:
-                raise RuntimeError(f"Unsupported video tensor shape: {tuple(tensor.shape)}")
-            frames = list(tensor.numpy())
-
-        if isinstance(frames, (list, tuple)) and frames and isinstance(frames[0], (list, tuple)):
-            frames = frames[0]
-
+    def _frames_to_uint8(frames):
         converted = []
         for frame in frames:
             if isinstance(frame, torch.Tensor):
@@ -73,34 +65,32 @@ class LocalVideoModel:
                 frame = frame[:, :, :3]
             converted.append(frame)
         if not converted:
-            raise RuntimeError("The selected local model returned an empty frame sequence.")
+            raise RuntimeError("CogVideoX returned an empty frame sequence.")
         return converted
 
     def render(self, prompt, duration_seconds, aspect_ratio, style, output_path: Path):
+        if duration_seconds != 6 or aspect_ratio != "3:2":
+            raise RuntimeError("VIDgen Engine v0.1 supports a 6-second, native 3:2 CogVideoX clip.")
         with self.lock:
             pipeline = self.load()
-            available = inspect.signature(pipeline.__call__).parameters
-            frame_count = max(8, min(120, duration_seconds * 8))
-            dimensions = {"16:9": (832, 480), "9:16": (480, 832), "1:1": (640, 640)}
-            width, height = dimensions.get(aspect_ratio, dimensions["16:9"])
-            styled_prompt = (
-                f"{prompt.strip()}, {style.lower()} visual style, "
-                "coherent motion, consistent subjects"
-            )
-            kwargs = {"prompt": styled_prompt}
-            for key, value in {
-                "num_frames": frame_count,
-                "num_inference_steps": 30,
+            kwargs = {
+                "prompt": (
+                    f"{prompt.strip()}, {style.lower()} visual style, "
+                    "coherent motion, consistent subjects"
+                ),
+                "num_frames": self.FRAME_COUNT,
+                "num_inference_steps": int(os.getenv("VIDGEN_INFERENCE_STEPS", "30")),
                 "guidance_scale": 6.0,
-                "width": width,
-                "height": height,
-            }.items():
-                if key in available:
-                    kwargs[key] = value
+            }
+            # CogVideoX-2B uses its native 720x480 resolution; do not override it.
             result = pipeline(**kwargs)
-            frames = self._to_frames(result)
+            frames = self._frames_to_uint8(result.frames[0])
             output_path.parent.mkdir(parents=True, exist_ok=True)
             imageio.mimsave(
-                str(output_path), frames, fps=8, codec="libx264", macro_block_size=16
+                str(output_path),
+                frames,
+                fps=self.FPS,
+                codec="libx264",
+                macro_block_size=16,
             )
             return output_path
