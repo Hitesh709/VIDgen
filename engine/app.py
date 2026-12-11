@@ -3,9 +3,9 @@ import sqlite3
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
-from threading import Thread
+from threading import Lock, Thread
 
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import FastAPI, Form, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
@@ -16,7 +16,7 @@ BASE_DIR = Path(__file__).resolve().parent
 OUTPUT_DIR = Path(os.getenv("VIDGEN_OUTPUT_DIR", BASE_DIR / "outputs")).resolve()
 DB_PATH = Path(os.getenv("VIDGEN_DATABASE", BASE_DIR / "data/vidgen.sqlite3")).resolve()
 MODEL = LocalVideoModel()
-ACTIVE = set()
+ACTIVE = set()\nACTIVE_LOCK = Lock()
 
 app = FastAPI(title="VIDgen Engine", version="0.1.0", description="Self-hosted video generation core")
 origins = [x.strip() for x in os.getenv("VIDGEN_ALLOWED_ORIGINS", "http://localhost:5173").split(",") if x.strip()]
@@ -49,19 +49,19 @@ def job_dict(row):
     return item
 
 
-def render_job(job_id: str, prompt: str, duration_seconds: int):
+def render_job(job_id: str, prompt: str, duration_seconds: int, aspect_ratio: str, style: str):
     output = OUTPUT_DIR / f"{job_id}.mp4"
     try:
         with connect() as db:
             db.execute("UPDATE jobs SET status='running' WHERE id=?", (job_id,))
-        MODEL.render(prompt, duration_seconds, output)
+        MODEL.render(prompt, duration_seconds, aspect_ratio, style, output)
         with connect() as db:
             db.execute("UPDATE jobs SET status='succeeded', output_file=? WHERE id=?", (str(output), job_id))
     except Exception as exc:
         with connect() as db:
             db.execute("UPDATE jobs SET status='failed', error=? WHERE id=?", (str(exc)[:1000], job_id))
     finally:
-        ACTIVE.discard(job_id)
+        with ACTIVE_LOCK:\n            ACTIVE.discard(job_id)
 
 
 @app.get("/health")
