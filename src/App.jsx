@@ -145,10 +145,13 @@ function App() {
               <div className="preview-panel panel">
                 <div className="preview-top"><div><span className="step-label">02 — PREVIEW</span><h2>Your canvas</h2></div><span className="live-label"><i/> LIVE PREVIEW</span></div>
                 <div className="preview-screen">
-                  <div className="screen-stars"/><div className="screen-mountain back"/><div className="screen-mountain front"/><div className="screen-glow"/>
-                  <div className="preview-center"><div className="play-circle"><Play size={19} fill="currentColor"/></div><strong>Your story starts here</strong><span>Write a prompt to begin creating</span></div>
-                  <div className="screen-bottom"><span><span className="red-dot"/> READY TO CREATE</span><span>00:00 / {duration.replace(" seconds","s")}</span></div>
+                  {videoUrl ? <video className="generated-video" src={videoUrl} controls playsInline /> : <>
+                    <div className="screen-stars"/><div className="screen-mountain back"/><div className="screen-mountain front"/><div className="screen-glow"/>
+                    <div className="preview-center"><div className="play-circle"><Play size={19} fill="currentColor"/></div><strong>Your story starts here</strong><span>Write a prompt to begin creating</span></div>
+                    <div className="screen-bottom"><span><span className="red-dot"/> {isGenerating ? "RENDERING VIDEO" : "READY TO CREATE"}</span><span>00:00 / {duration.replace(" seconds","s")}</span></div>
+                  </>}
                 </div>
+                {videoUrl && <a className="download-video" href={videoUrl} target="_blank" rel="noreferrer"><ArrowDownToLine size={15}/> Open / download generated video</a>}
                 <div className="preview-meta"><span><span className="meta-icon"><Film size={14}/></span> {ratio} format</span><span><span className="meta-icon"><WandSparkles size={14}/></span> {style} look</span><span><span className="meta-icon"><Clock3 size={14}/></span> {duration}</span></div>
               </div>
               <div className="tip-card"><div className="tip-icon"><Mic2 size={18}/></div><div><strong>A little creative direction goes a long way.</strong><p>Describe camera movement, lighting, mood and subject to guide your result.</p></div><span className="tip-spark">✳</span></div>
