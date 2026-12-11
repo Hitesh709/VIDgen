@@ -1,12 +1,17 @@
 # VIDgen — Independent AI Video Studio
 
-VIDgen is being built as an independent, self-hosted AI video platform. The web studio is the user interface; the separate VIDgen Engine runs local model weights on GPU hardware controlled by the project owner.
+VIDgen is being built as an independent, self-hosted AI video platform. The web studio is the user interface; the separate VIDgen Engine runs locally stored model weights on GPU hardware controlled by the project owner.
 
 ## Architecture
 - `src/`: React + Vite creative studio
-- `engine/`: FastAPI job API, SQLite job metadata, local model loader and video output
-- `engine/core/model.py`: local-only Diffusers model execution; model weights are loaded from disk
-- No third-party inference API is called by the engine foundation
+- `engine/`: FastAPI job API, SQLite job metadata, local model loader and MP4 output
+- `engine/core/model.py`: explicit CogVideoX-2B adapter, loaded from local disk only
+- No third-party inference API is called by the engine
+
+## First model: CogVideoX-2B
+VIDgen Engine v0.1 uses [CogVideoX-2B](https://huggingface.co/zai-org/CogVideoX-2b), an open model released under Apache 2.0. The model weights are downloaded once to storage controlled by the project owner, then loaded with `local_files_only=True`. Downloading public weights is not the same as using a hosted inference API.
+
+The first milestone is deliberately limited to a native 720×480, 6-second, 8-fps text-to-video clip. Aspect-ratio conversion, longer clips, image-to-video, and multi-model routing are later milestones.
 
 ## Run the web studio
 ```bash
@@ -17,10 +22,10 @@ npm run dev
 To connect the studio to a self-hosted engine, set `VITE_VIDGEN_ENGINE_URL` to the engine's HTTPS base URL in Vercel and redeploy.
 
 ## Run the independent engine
-Read [engine/README.md](engine/README.md). The engine requires a GPU host and a locally installed, compatible video model directory. It uses `local_files_only=True` and will not download model weights or call a hosted inference service.
+Read [engine/README.md](engine/README.md). The engine requires a GPU host and a local CogVideoX-2B model directory. It does not download model weights automatically or call a hosted inference service.
 
 ## Important current status
-This repository now contains the independent engine foundation, not a finished proprietary video model. A compatible local model must be installed, and model-specific adapters, secure production authentication, persistent media storage, queue recovery, and GPU deployment still need to be completed. Image-to-video conditioning is not yet implemented by the generic adapter.
+The repository contains the application and engine integration, but generation is not yet proven until the model is downloaded to a GPU session and a real MP4 test completes. Free Kaggle GPU sessions are temporary development/test environments, not permanent API hosting. Production needs a GPU machine controlled by the project owner.
 
 ## Deploy
 Vercel hosts the React studio. GPU inference must run on a machine you control; a standard Vercel frontend deployment is not a GPU model host.
