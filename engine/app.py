@@ -29,17 +29,25 @@ app.add_middleware(
 )
 
 
+@contextmanager
 def connect():
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     db = sqlite3.connect(DB_PATH)
     db.row_factory = sqlite3.Row
-    db.execute("""CREATE TABLE IF NOT EXISTS jobs (
-        id TEXT PRIMARY KEY, prompt TEXT NOT NULL, duration_seconds INTEGER NOT NULL,
-        aspect_ratio TEXT NOT NULL, style TEXT NOT NULL, status TEXT NOT NULL,
-        created_at TEXT NOT NULL, error TEXT, output_file TEXT
-    )""")
-    db.commit()
-    return db
+    try:
+        db.execute("""CREATE TABLE IF NOT EXISTS jobs (
+            id TEXT PRIMARY KEY, prompt TEXT NOT NULL, duration_seconds INTEGER NOT NULL,
+            aspect_ratio TEXT NOT NULL, style TEXT NOT NULL, status TEXT NOT NULL,
+            created_at TEXT NOT NULL, error TEXT, output_file TEXT
+        )""")
+        db.commit()
+        yield db
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+    finally:
+        db.close()
 
 
 def job_dict(row):
