@@ -1,35 +1,26 @@
-# VIDgen — AI Video Studio
+# VIDgen — Independent AI Video Studio
 
-A responsive React + Vite AI video studio with Vercel serverless API routes.
+VIDgen is being built as an independent, self-hosted AI video platform. The web studio is the user interface; the separate VIDgen Engine runs local model weights on GPU hardware controlled by the project owner.
 
-## Features
-- Text-to-video generation through Replicate's MiniMax Video-01 model
-- Server-side API key handling (the token is never sent to the browser)
-- Asynchronous generation status polling and in-studio video playback
-- Prompt, duration, visual style and aspect-ratio controls
-- Responsive studio dashboard
+## Architecture
+- `src/`: React + Vite creative studio
+- `engine/`: FastAPI job API, SQLite job metadata, local model loader and video output
+- `engine/core/model.py`: local-only Diffusers model execution; model weights are loaded from disk
+- No third-party inference API is called by the engine foundation
 
-## Local development
+## Run the web studio
 ```bash
 npm install
 npm run dev
 ```
 
-The Vite development server serves the frontend only. To test the `/api` functions locally, use the Vercel CLI:
-```bash
-npx vercel dev
-```
+To connect the studio to a self-hosted engine, set `VITE_VIDGEN_ENGINE_URL` to the engine's HTTPS base URL in Vercel and redeploy.
 
-## Configure video generation
-1. Create a Replicate account and generate an API token: https://replicate.com/account/api-tokens
-2. In Vercel, open the **vidgen** project → **Settings** → **Environment Variables**.
-3. Add `REPLICATE_API_TOKEN` with your token value. Select Production (and Preview if desired).
-4. Save the variable and redeploy the latest deployment.
+## Run the independent engine
+Read [engine/README.md](engine/README.md). The engine requires a GPU host and a locally installed, compatible video model directory. It uses `local_files_only=True` and will not download model weights or call a hosted inference service.
 
-The application uses Replicate's official `minimax/video-01` model endpoint. Free trial runs are limited and are not guaranteed to remain free. After any trial allowance is exhausted, Replicate may require billing. Never put the token in frontend code, GitHub files, or a public issue.
-
-## Provider architecture
-The browser calls `/api/generate` and `/api/status`; provider credentials remain on the server. This boundary is intentional so another provider or a self-hosted model can be added later without exposing secrets or redesigning the UI.
+## Important current status
+This repository now contains the independent engine foundation, not a finished proprietary video model. A compatible local model must be installed, and model-specific adapters, secure production authentication, persistent media storage, queue recovery, and GPU deployment still need to be completed. Image-to-video conditioning is not yet implemented by the generic adapter.
 
 ## Deploy
-Vercel is configured to build with `npm run build` and publish `dist`. The `api/` directory contains Vercel Node.js Functions.
+Vercel hosts the React studio. GPU inference must run on a machine you control; a standard Vercel frontend deployment is not a GPU model host.
