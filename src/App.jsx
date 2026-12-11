@@ -32,13 +32,11 @@ function App() {
       setMessage("Describe the video you want to create first.");
       return;
     }
-    const engineUrl = import.meta.env.VITE_VIDGEN_ENGINE_URL;
-    const engineBase = engineUrl ? (engineUrl.endsWith("/") ? engineUrl.slice(0, -1) : engineUrl) : "";
-    if (!engineUrl) {
-      setStatus("idle");
-      setMessage("VIDgen's independent engine foundation is being built. Connect your own GPU server with VITE_VIDGEN_ENGINE_URL when it is ready.");
-      return;
-    }
+    const configuredEngineUrl = import.meta.env.VITE_VIDGEN_ENGINE_URL;
+    // Default to the same-origin Vercel proxy so private GPU credentials stay server-side.
+    const engineBase = configuredEngineUrl
+      ? configuredEngineUrl.replace(/\\/$/, "")
+      : "/api/engine";
     if (mode === "Image to video") {
       setMessage("The image-to-video model adapter is not implemented yet. The first engine milestone is text-to-video.");
       return;
