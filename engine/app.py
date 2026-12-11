@@ -139,8 +139,8 @@ def health():
 @app.post("/jobs", status_code=202)
 async def create_job(
     prompt: str = Form(...),
-    duration_seconds: int = Form(5),
-    aspect_ratio: str = Form("16:9"),
+    duration_seconds: int = Form(6),
+    aspect_ratio: str = Form("3:2"),
     style: str = Form("Cinematic"),
     reference: UploadFile | None = File(None),
 ):
