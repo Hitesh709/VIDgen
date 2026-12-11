@@ -13,8 +13,8 @@ const examples = [
 
 function App() {
   const [prompt, setPrompt] = useState("");
-  const [duration, setDuration] = useState("15 seconds");
-  const [ratio, setRatio] = useState("16:9");
+  const [duration, setDuration] = useState("6 seconds");
+  const [ratio, setRatio] = useState("3:2");
   const [style, setStyle] = useState("Cinematic");
   const [mode, setMode] = useState("Text to video");
   const [status, setStatus] = useState("idle");
@@ -133,9 +133,9 @@ function App() {
 
               <div className="field-label settings-title">DIRECT THE DETAILS</div>
               <div className="settings-grid">
-                <label><span><Clock3 size={14}/> DURATION</span><div className="select-wrap"><select value={duration} onChange={(e) => setDuration(e.target.value)}><option>5 seconds</option><option>10 seconds</option><option>15 seconds</option><option>30 seconds</option><option>60 seconds</option></select><ChevronDown size={14}/></div></label>
+                <label><span><Clock3 size={14}/> DURATION</span><div className="select-wrap"><select value={duration} onChange={(e) => setDuration(e.target.value)}><option>6 seconds</option></select><ChevronDown size={14}/></div></label>
                 <label><span><Clapperboard size={14}/> VISUAL STYLE</span><div className="select-wrap"><select value={style} onChange={(e) => setStyle(e.target.value)}><option>Cinematic</option><option>Photorealistic</option><option>Anime</option><option>3D animation</option><option>Documentary</option><option>Vintage film</option></select><ChevronDown size={14}/></div></label>
-                <label className="ratio-field"><span><Film size={14}/> ASPECT RATIO</span><div className="ratio-options">{["16:9","9:16","1:1"].map(r => <button key={r} className={ratio === r ? "chosen" : ""} onClick={() => setRatio(r)}>{r}</button>)}</div></label>
+                <label className="ratio-field"><span><Film size={14}/> ASPECT RATIO</span><div className="ratio-options">{["3:2"].map(r => <button key={r} className={ratio === r ? "chosen" : ""} onClick={() => setRatio(r)}>{r}</button>)}</div></label>
               </div>
               <button className="generate-button" onClick={generate} disabled={isGenerating}><Sparkles size={17}/> {isGenerating ? "Generating…" : "Generate video"} <span>{isGenerating ? <LoaderCircle className="spin" size={16}/> : "↗"}</span></button>
               <div className="fine-print">Your idea stays yours. Generation runs on your own VIDgen engine.</div>
