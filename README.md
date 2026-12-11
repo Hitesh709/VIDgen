@@ -1,27 +1,35 @@
 # VIDgen — AI Video Studio
 
-A responsive React + Vite front-end for an AI video creation workspace.
+A responsive React + Vite AI video studio with Vercel serverless API routes.
 
 ## Features
-- Text-to-video creative brief interface
-- Image/video reference upload selection
-- Duration, visual style and aspect-ratio controls
-- Responsive studio dashboard and preview canvas
-- Vercel-ready static build configuration
+- Text-to-video generation through Replicate's MiniMax Video-01 model
+- Server-side API key handling (the token is never sent to the browser)
+- Asynchronous generation status polling and in-studio video playback
+- Prompt, duration, visual style and aspect-ratio controls
+- Responsive studio dashboard
 
-## Run locally
+## Local development
 ```bash
 npm install
 npm run dev
 ```
 
-## Build
+The Vite development server serves the frontend only. To test the `/api` functions locally, use the Vercel CLI:
 ```bash
-npm run build
+npx vercel dev
 ```
 
-## Deploy to Vercel
-Import this GitHub repository into Vercel. Framework preset: Vite. Build command: `npm run build`. Output directory: `dist`.
+## Configure video generation
+1. Create a Replicate account and generate an API token: https://replicate.com/account/api-tokens
+2. In Vercel, open the **vidgen** project → **Settings** → **Environment Variables**.
+3. Add `REPLICATE_API_TOKEN` with your token value. Select Production (and Preview if desired).
+4. Save the variable and redeploy the latest deployment.
 
-## Video generation provider
-The current application is a front-end foundation. The Generate button validates and prepares the creative brief; it does not yet render a video. To enable real generation, connect a server-side provider (for example, a video-generation API) through a Vercel Function. Keep provider API keys in Vercel Environment Variables and never expose them in browser code.
+The application uses Replicate's official `minimax/video-01` model endpoint. Free trial runs are limited and are not guaranteed to remain free. After any trial allowance is exhausted, Replicate may require billing. Never put the token in frontend code, GitHub files, or a public issue.
+
+## Provider architecture
+The browser calls `/api/generate` and `/api/status`; provider credentials remain on the server. This boundary is intentional so another provider or a self-hosted model can be added later without exposing secrets or redesigning the UI.
+
+## Deploy
+Vercel is configured to build with `npm run build` and publish `dist`. The `api/` directory contains Vercel Node.js Functions.
