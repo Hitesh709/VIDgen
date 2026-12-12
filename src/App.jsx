@@ -27,18 +27,29 @@ function App() {
 
   const promptCount = useMemo(() => prompt.trim().length, [prompt]);
 
+  async function readApiResponse(response) {
+    const raw = await response.text();
+    if (!raw) {
+      throw new Error(`VIDgen API returned an empty response (HTTP ${response.status}). Check the Vercel API route and engine connection.`);
+    }
+    try {
+      return JSON.parse(raw);
+    } catch {
+      const preview = raw.slice(0, 240).replace(/\\s+/g, " ");
+      throw new Error(`VIDgen API returned a non-JSON response (HTTP ${response.status}): ${preview || "empty body"}`);
+    }
+  }
+
   async function generate() {
     if (!prompt.trim()) {
       setMessage("Describe the video you want to create first.");
       return;
     }
-    const engineUrl = import.meta.env.VITE_VIDGEN_ENGINE_URL;
-    const engineBase = engineUrl ? (engineUrl.endsWith("/") ? engineUrl.slice(0, -1) : engineUrl) : "";
-    if (!engineUrl) {
-      setStatus("idle");
-      setMessage("VIDgen's independent engine foundation is being built. Connect your own GPU server with VITE_VIDGEN_ENGINE_URL when it is ready.");
-      return;
-    }
+    const configuredEngineUrl = import.meta.env.VITE_VIDGEN_ENGINE_URL;
+    // Default to the same-origin Vercel proxy so private GPU credentials stay server-side.
+    const engineBase = configuredEngineUrl
+      ? configuredEngineUrl.replace(/\/$/, "")
+      : "/api/engine";
     if (mode === "Image to video") {
       setMessage("The image-to-video model adapter is not implemented yet. The first engine milestone is text-to-video.");
       return;
@@ -55,14 +66,14 @@ function App() {
       body.append("style", style);
 
       const start = await fetch(`${engineBase}/jobs`, { method: "POST", body });
-      const first = await start.json();
+      const first = await readApiResponse(start);
       if (!start.ok) throw new Error(first.detail || first.error || "VIDgen engine could not start this job.");
       if (!first.id) throw new Error("VIDgen engine returned no job ID.");
       setMessage("VIDgen is rendering your video on its configured model…");
       for (let attempt = 0; attempt < 180; attempt += 1) {
         await new Promise(resolve => setTimeout(resolve, 5000));
         const check = await fetch(`${engineBase}/jobs/${encodeURIComponent(first.id)}`);
-        const result = await check.json();
+        const result = await readApiResponse(check);
         if (!check.ok) throw new Error(result.detail || "Could not read VIDgen job status.");
         if (result.status === "succeeded" && result.video_url) {
           setVideoUrl(`${engineBase}${result.video_url}`);

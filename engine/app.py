@@ -1,3 +1,4 @@
+import hmac
 import os
 import sqlite3
 import uuid
@@ -9,7 +10,7 @@ from threading import Lock, Thread
 import torch
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 
 from core.model import LocalVideoModel
 
@@ -39,6 +40,17 @@ app.add_middleware(
     allow_methods=["GET", "POST"],
     allow_headers=["Content-Type"],
 )
+
+@app.middleware("http")
+async def protect_engine(request, call_next):
+    # Set VIDGEN_API_TOKEN on the GPU host. The Vercel server-side proxy
+    # supplies this header; the browser never receives the secret.
+    expected = os.getenv("VIDGEN_API_TOKEN", "").strip()
+    if expected:
+        supplied = request.headers.get("x-vidgen-token", "")
+        if not hmac.compare_digest(supplied, expected):
+            return JSONResponse(status_code=401, content={"detail": "Invalid engine credentials."})
+    return await call_next(request)
 
 
 @contextmanager
@@ -127,8 +139,8 @@ def health():
 @app.post("/jobs", status_code=202)
 async def create_job(
     prompt: str = Form(...),
-    duration_seconds: int = Form(5),
-    aspect_ratio: str = Form("16:9"),
+    duration_seconds: int = Form(6),
+    aspect_ratio: str = Form("3:2"),
     style: str = Form("Cinematic"),
     reference: UploadFile | None = File(None),
 ):

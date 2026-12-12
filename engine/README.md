@@ -25,7 +25,16 @@ uvicorn app:app --host 0.0.0.0 --port 8000
 
 For a GPU host, install a CUDA-compatible PyTorch build for that host before starting the engine. Do not assume a free notebook is a permanent public API server.
 
-Set `VITE_VIDGEN_ENGINE_URL` in Vercel to the HTTPS base URL of the separately hosted engine. Restrict `VIDGEN_ALLOWED_ORIGINS` to the exact frontend origin. Do not expose an unauthenticated engine directly to the public internet.
+Set `VIDGEN_ENGINE_URL` and `VIDGEN_ENGINE_TOKEN` in Vercel Project Settings → Environment Variables. Set the matching `VIDGEN_API_TOKEN` on the GPU host. The website calls the same-origin `/api/engine` Vercel function, which adds the secret server-side; never put the token in a `VITE_` variable. Restrict `VIDGEN_ALLOWED_ORIGINS` to the exact frontend origin. Keep the GPU engine behind HTTPS and do not expose it without authentication.
+
+## Connect the Vercel website
+
+The Vercel project includes a server-side proxy at `/api/engine/*`. Configure these environment variables in Vercel:
+
+- `VIDGEN_ENGINE_URL`: HTTPS base URL of your GPU machine's FastAPI engine (no trailing slash required).
+- `VIDGEN_ENGINE_TOKEN`: long random secret shared with the GPU host.
+
+On the GPU host, set the same secret as `VIDGEN_API_TOKEN`, plus `VIDGEN_MODEL_PATH` pointing to the downloaded CogVideoX-2B directory. Redeploy the Vercel project after setting its variables. The browser talks only to `/api/engine`; the secret remains server-side.
 
 ## v0.1 limits
 - One local GPU worker; SQLite job metadata.
