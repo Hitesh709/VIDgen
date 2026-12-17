@@ -15,7 +15,7 @@ const vocab = {
     ["garden", ["flower", "garden", "butterfly", "plants", "meadow"]],
     ["sky", ["sunset", "sunrise", "sun", "sky", "cloud", "rainbow"]],
     ["mountain", ["mountain", "hills", "snow", "landscape", "valley"]],
-    ["boxing", ["boxing", "boxer", "boxers", "fight", "fighting", "boxing match", "two boxers", "kickboxing", "sparring"]],
+    ["boxing", ["boxing", "boxer", "boxers", "fight", "fighting", "boxing match", "two boxers", "kickboxing", "sparring", "मुक्केबाज़ी", "મુક્કાબાજી", "boxer fight", "fight kare"]],
     ["dragon", ["dragon", "monster", "creature"]],
     ["dogman", ["dog man", "man dog", "dog walking", "dog and man", "man and dog", "dog with man", "man with dog", "કૂતરો અને માણસ", "માણસ અને કૂતરો", "कुत्ता और आदमी", "आदमी और कुत्ता", "man ane dog", "dog ane man", "dog sathe man"]],
     ["person", ["person", "man", "woman", "boy", "girl", "dancer", "hero", "character"]]
@@ -61,7 +61,7 @@ const multilingual = [
   [/आसमान|આકાશ|sky/gi, " sky "], [/पहाड़|પર્વત|ડુંગર|mountain/gi, " mountain "],
   [/कार|ગાડી|કાર|car/gi, " car "], [/फूल|ફૂલ|flower/gi, " flower "],
   [/उड़ना|ઉડવું|flying|fly/gi, " flying "], [/नाचना|નાચવું|dance|dancing/gi, " dancing "],
-  [/पीछा करना|पीछा|પીછો કરવો|પીછો|chasing|chase/gi, " chasing "]
+  [/पीछा करना|पीछा|પીછો કરવો|પીછો|chasing|chase/gi, " chasing "],\n  [/मुक्का|मुक्केबाज़ी|મુક્કો|મુક્કાબાજી|boxing|boxer|fight|fighting/gi, " boxing "]
 ];
 export function normalizePromptIntent(prompt) {
   let text = String(prompt || "").toLowerCase();
