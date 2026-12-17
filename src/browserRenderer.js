@@ -51,8 +51,31 @@ function drawCatMouseScene(ctx, width, height, t, style) {
   ctx.font="16px system-ui, sans-serif"; ctx.fillText("A playful animated chase",width/2,height*.17);
 }
 
+function drawWaterfallScene(ctx, width, height, t, style) {
+  // Scenic forest waterfall with animated water ribbons, mist and foliage.
+  const sky=ctx.createLinearGradient(0,0,0,height); sky.addColorStop(0,"#b8e7fa"); sky.addColorStop(1,"#e1f5d9"); ctx.fillStyle=sky; ctx.fillRect(0,0,width,height);
+  ctx.fillStyle="#36734b"; ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(width*.28,0); ctx.lineTo(width*.35,height*.48); ctx.lineTo(width*.2,height*.72); ctx.lineTo(0,height*.65); ctx.closePath(); ctx.fill();
+  ctx.fillStyle="#24583d"; ctx.beginPath(); ctx.moveTo(width,0); ctx.lineTo(width*.72,0); ctx.lineTo(width*.65,height*.43); ctx.lineTo(width*.82,height*.72); ctx.lineTo(width,height*.65); ctx.closePath(); ctx.fill();
+  // Waterfall cliff
+  ctx.fillStyle="#8b9e9a"; ctx.beginPath(); ctx.moveTo(width*.32,height*.12); ctx.lineTo(width*.68,height*.12); ctx.lineTo(width*.64,height*.61); ctx.lineTo(width*.36,height*.61); ctx.closePath(); ctx.fill();
+  ctx.fillStyle="#d8e4dc"; ctx.beginPath(); ctx.moveTo(width*.42,height*.15); ctx.lineTo(width*.58,height*.15); ctx.lineTo(width*.61,height*.61); ctx.lineTo(width*.39,height*.61); ctx.closePath(); ctx.fill();
+  // Animated streams flow down the falls
+  for(let i=0;i<9;i++){ const x=width*(.405+i*.024); const sway=Math.sin(t*8+i)*4; ctx.strokeStyle=i%2?"#7ed9ef":"#f2ffff"; ctx.lineWidth=3+(i%3); ctx.beginPath(); ctx.moveTo(x,height*.17); ctx.bezierCurveTo(x+sway,height*.3,x-sway,height*.46,x+Math.sin(t*10+i)*5,height*.61); ctx.stroke(); }
+  // Pool and moving ripples
+  ctx.fillStyle="#4caec7"; ctx.beginPath(); ctx.ellipse(width*.5,height*.72,width*.34,height*.16,0,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle="#9de9f4"; for(let i=0;i<6;i++){ctx.beginPath();ctx.ellipse(width*(.35+i*.06),height*.71,20+((t*30+i*7)%18),3,0,0,Math.PI*2);ctx.fill();}
+  // Forest foliage as leafy clusters framing scene
+  for(let side=0;side<2;side++){for(let i=0;i<16;i++){const x=side?width*(.72+i*.02):width*(.04+i*.018);const y=height*(.12+(i%6)*.11);ctx.fillStyle=["#1f663d","#34854b","#56a45b"][i%3];ctx.beginPath();ctx.arc(x,y,15+(i%4)*5,0,Math.PI*2);ctx.fill();}}
+  // Foreground grass, rocks and soft spray
+  ctx.fillStyle="#286442";ctx.fillRect(0,height*.83,width,height*.17);
+  ctx.fillStyle="#8fa4a0";ctx.beginPath();ctx.ellipse(width*.25,height*.82,35,18,0,0,Math.PI*2);ctx.ellipse(width*.74,height*.83,42,20,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#ffffff55";for(let i=0;i<22;i++){const x=(i*37+t*18)%width,y=height*(.62+((i*13)%22)/100);ctx.beginPath();ctx.arc(x,y,1.5+(i%3),0,Math.PI*2);ctx.fill();}
+  ctx.fillStyle="#163e30";ctx.font="bold 25px system-ui,sans-serif";ctx.textAlign="center";ctx.fillText("FOREST WATERFALL",width/2,height*.08);
+}
+
 function drawFrame(ctx, width, height, prompt, style, seconds, t) {
   if (/cat.*mouse|mouse.*cat/i.test(prompt)) { drawCatMouseScene(ctx, width, height, t, style); return; }
+  if (/waterfall|water fall|forest|green trees|nature|natural/i.test(prompt)) { drawWaterfallScene(ctx, width, height, t, style); return; }
   const [top, mid, glow] = paletteFor(prompt);
   const gradient = ctx.createLinearGradient(0, 0, 0, height);
   gradient.addColorStop(0, top);
