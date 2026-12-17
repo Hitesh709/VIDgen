@@ -75,13 +75,13 @@ function drawWaterfallScene(ctx, width, height, t, style, elapsed = 0) {
   ctx.fillStyle="#163e30";ctx.font="bold 25px system-ui,sans-serif";ctx.textAlign="center";ctx.fillText("FOREST WATERFALL",width/2,height*.08);
 }
 
-function drawDogManScene(ctx, width, height, elapsed = 0) {
+function drawDogManScene(ctx, width, height, elapsed = 0, action = "walking") {
   // Simple readable two-subject walk cycle; limbs alternate continuously.
   const sky=ctx.createLinearGradient(0,0,0,height);sky.addColorStop(0,"#a8d8f2");sky.addColorStop(1,"#e7f3ce");ctx.fillStyle=sky;ctx.fillRect(0,0,width,height);
   ctx.fillStyle="#5d9d55";ctx.fillRect(0,height*.68,width,height*.32);
   ctx.fillStyle="#b8a27b";ctx.fillRect(0,height*.78,width,height*.22);
   for(let i=0;i<7;i++){ctx.fillStyle="#3f7d48";ctx.beginPath();ctx.arc(i*110+35,height*.43,35+(i%3)*9,0,Math.PI*2);ctx.fill();}
-  const phase=elapsed*7, manX=width*(.42+.06*Math.sin(elapsed*.35)), ground=height*.76;
+  const phase=elapsed*(action === "running" ? 13 : 7), manX=width*(.42+.06*Math.sin(elapsed*.35)), ground=height*.76;
   ctx.save();ctx.translate(manX,ground);
   // legs
   ctx.strokeStyle="#24354c";ctx.lineWidth=13;ctx.lineCap="round";
@@ -101,15 +101,14 @@ function drawDogManScene(ctx, width, height, elapsed = 0) {
   ctx.moveTo(12,12);ctx.lineTo(15-Math.sin(phase)*12,31);ctx.moveTo(25,10);ctx.lineTo(27+Math.sin(phase)*12,30);ctx.stroke();
   ctx.strokeStyle="#8c603b";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-30,-5);ctx.quadraticCurveTo(-48,-18,-44,-30);ctx.stroke();
   ctx.fillStyle="#222";ctx.beginPath();ctx.arc(35,-15,2.5,0,Math.PI*2);ctx.fill();ctx.restore();
-  ctx.fillStyle="#18354b";ctx.font="bold 25px system-ui,sans-serif";ctx.textAlign="center";ctx.fillText("A MAN WALKING WITH HIS DOG",width/2,height*.1);
+  ctx.fillStyle="#18354b";ctx.font="bold 25px system-ui,sans-serif";ctx.textAlign="center";ctx.fillText(`A MAN AND DOG — ${action.toUpperCase()}`,width/2,height*.1);
 }
 
 function drawPromptScene(ctx, width, height, t, plan, prompt, style, elapsed = 0) {
   const p = plan.scene;
   if (p === "waterfall") { drawWaterfallScene(ctx,width,height,t,style,elapsed); return; }
   if (p === "catmouse") { drawCatMouseScene(ctx,width,height,t,style,elapsed); return; }
-  if (p === "dogman") { drawDogManScene(ctx,width,height,elapsed); return; }
-  if (p === "forest" && plan.action === "walking" && plan.subjects.includes("man")) { drawDogManScene(ctx,width,height,elapsed); return; }
+  if (p === "dogman") { drawDogManScene(ctx,width,height,elapsed,plan.action); return; }
   const palettesByScene = {
     space:["#030719","#182c62","#a9d9ff"], ocean:["#064c71","#13a3b7","#c5f6ff"],
     city:["#18223c","#465c7d","#ffd27b"], car:["#15243b","#3a506e","#f5ba57"],
