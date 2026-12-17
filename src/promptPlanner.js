@@ -104,7 +104,7 @@ function buildActionForSubjects(subjects, action, fallback) {
 export function planStoryboard(prompt, duration = 6, style = "Cinematic") {
   const original = String(prompt || "").trim(), text = normalizePromptIntent(original);
   const subjects = detectedSubjects(text);
-  const scene = matches(text, vocab.scenes) === "boxing" ? "boxing" : (subjects.includes("dog") && subjects.includes("man")) ? "dogman" : matches(text, vocab.scenes) || (/(reading|read book|book|પુસ્તક|ચોપડી|किताब)/.test(text) ? "reading" : "general");
+  const readingIntent = /(reading|read book|reading book|book|પુસ્તક|ચોપડી|ચોપડી વાંચ|કિતાબ|किताब पढ़|पढ़ना)/.test(text);\n  const scene = readingIntent ? "reading" : matches(text, vocab.scenes) === "boxing" ? "boxing" : (subjects.includes("dog") && subjects.includes("man")) ? "dogman" : matches(text, vocab.scenes) || "general";
   const detectedAction = matches(text, vocab.actions);
   // In a cat-and-mouse scene, "running" describes the chase rather than generic running.
   const action = scene === "catmouse" && ["running", "moving"].includes(detectedAction) ? "chasing"
