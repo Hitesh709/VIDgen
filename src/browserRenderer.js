@@ -91,7 +91,7 @@ export async function renderInBrowser({ prompt, duration, style, onProgress }) {
   }
   const canvas = document.createElement("canvas");
   canvas.width = 640;
-  canvas.height = 360;
+  canvas.height = 426; // 3:2 output to match Studio aspect-ratio setting
   const ctx = canvas.getContext("2d", { alpha: false });
   const stream = canvas.captureStream(12);
   const mimeType = MediaRecorder.isTypeSupported("video/webm;codecs=vp9")
