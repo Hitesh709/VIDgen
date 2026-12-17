@@ -51,7 +51,8 @@ function App() {
         style,
         onProgress: (value, text) => { setProgress(value); setMessage(text); },
       });
-      const url = URL.createObjectURL(blob);\n      setOutputType(blob.type === "video/mp4" ? "mp4" : "webm");
+      const url = URL.createObjectURL(blob);
+      setOutputType(blob.type === "video/mp4" ? "mp4" : "webm");
       setVideoUrl(url);
       setStatus("done");
       setMessage(blob.type === "video/mp4" ? "Your MP4 is ready. It was rendered locally in this browser; no external render server was used." : "MP4 conversion failed on this browser, but your video was saved as WebM instead. You can still play or download it.");
