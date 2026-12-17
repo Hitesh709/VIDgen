@@ -34,3 +34,18 @@ for (const { prompt, expected } of cases) {
   assert.ok(plan.environment.length > 0);
 }
 console.log(`Prompt planner tests passed: ${cases.length} representative prompts.`);
+
+const multilingualCases = [
+  ["Make dog and man walking animation", "dogman", "walking"],
+  ["કૂતરો અને માણસ ચાલતા હોય એવો વિડિયો બનાવો", "dogman", "walking"],
+  ["कुत्ता और आदमी चलते हुए वीडियो बनाओ", "dogman", "walking"],
+  ["Man ane dog walking animation banavo", "dogman", "walking"],
+  ["बिल्ली और चूहा दौड़ते हुए", "catmouse", "chasing"],
+  ["ઝાડ અને પાણી સાથે waterfall animation", "waterfall", "flowing"]
+];
+for (const [prompt, scene, action] of multilingualCases) {
+  const plan = planStoryboard(prompt, 6, "3D animation");
+  assert.equal(plan.scene, scene, `Multilingual prompt "${prompt}" scene`);
+  assert.equal(plan.action, action, `Multilingual prompt "${prompt}" action`);
+}
+console.log(`Multilingual prompt tests passed: ${multilingualCases.length} Hindi/Gujarati/English/Roman Gujarati prompts.`);
