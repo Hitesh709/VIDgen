@@ -60,7 +60,7 @@ const multilingual = [
   [/पेड़|ઝાડ|વૃક્ષ|tree|trees/gi, " trees "], [/जंगल|વન|જંગલ|forest/gi, " forest "],
   [/पानी|પાણી|water/gi, " water "], [/समुद्र|દરિયો|સાગર|sea|ocean/gi, " ocean "],
   [/आसमान|આકાશ|sky/gi, " sky "], [/पहाड़|પર્વત|ડુંગર|mountain/gi, " mountain "],
-  [/कार|ગાડી|કાર|car/gi, " car "], [/फूल|ફૂલ|flower/gi, " flower "],
+  [/कार|ગાડી|કાર|\\bcar\\b/gi, " car "], [/फूल|ફૂલ|flower/gi, " flower "],
   [/उड़ना|ઉડવું|flying|fly/gi, " flying "], [/नाचना|નાચવું|dance|dancing/gi, " dancing "],
   [/पीछा करना|पीछा|પીછો કરવો|પીછો|chasing|chase/gi, " chasing "],
   [/પુસ્તક|ચોપડી|કિતાબ|किताब|book|books/gi, " book "],
