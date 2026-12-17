@@ -1,9 +1,7 @@
 /**
  * VIDgen local storyboard planner.
- * Turns a plain-language prompt into a structured, deterministic storyboard
- * without a remote API: subject, environment, action, mood, camera and timed beats.
- * This is a lightweight semantic rules engine, not an LLM; unknown requests are
- * kept in the plan and routed to a general visual treatment rather than discarded.
+ * Turns plain language into a deterministic storyboard using lightweight rules.
+ * This is not an LLM or a photorealistic video model.
  */
 const vocab = {
   scenes: [
@@ -18,23 +16,23 @@ const vocab = {
     ["sky", ["sunset", "sunrise", "sun", "sky", "cloud", "rainbow"]],
     ["mountain", ["mountain", "hills", "snow", "landscape", "valley"]],
     ["dragon", ["dragon", "monster", "creature"]],
-    ["dogman", ["dog man", "man dog", "dog walking", "dog and man", "man and dog", "dog with man", "man with dog", "કૂતરો માણસ", "કૂતરો અને માણસ", "માણસ અને કૂતરો", "कुत्ता आदमी", "कुत्ता और आदमी", "आदमी और कुत्ता", "man ane dog", "dog ane man", "dog sathe man"]],
+    ["dogman", ["dog man", "man dog", "dog walking", "dog and man", "man and dog", "dog with man", "man with dog", "કૂતરો અને માણસ", "માણસ અને કૂતરો", "कुत्ता और आदमी", "आदमी और कुत्ता", "man ane dog", "dog ane man", "dog sathe man"]],
     ["person", ["person", "man", "woman", "boy", "girl", "dancer", "hero", "character"]]
   ],
   actions: [
-    ["chasing", ["chase", "chasing", "running after", "follow"]],
-    ["running", ["run", "running", "sprint", "race"]],
-    ["flying", ["fly", "flying", "soar", "take off"]],
+    ["chasing", ["chase", "chasing", "running after", "follow", "પીછો", "पीछा"]],
+    ["running", ["run", "running", "sprint", "race", "दौड़ना", "દોડવું"]],
+    ["flying", ["fly", "flying", "soar", "take off", "उड़ना", "ઉડવું"]],
     ["flowing", ["flow", "flowing", "falling water", "waterfall", "cascade"]],
-    ["dancing", ["dance", "dancing", "ballet"]],
+    ["dancing", ["dance", "dancing", "ballet", "નાચવું", "नाचना"]],
     ["spinning", ["spin", "spinning", "rotate", "turning"]],
     ["exploding", ["explode", "explosion", "burst"]],
-    ["walking", ["walk", "walking", "stroll", "ચાલતા", "ચાલવું", "ચાલે", "चलते", "चलना", "टहलना", "walk kar", "walking kare"]],
+    ["walking", ["walk", "walking", "stroll", "ચાલતા", "ચાલવું", "ચાલે", "चलते", "चलना", "टहलना", "walk kar", "walking kare", "chale chhe"]],
     ["rising", ["rise", "rising", "emerge", "sunrise", "grow"]],
     ["moving", ["move", "moving", "animation", "animated", "motion"]]
   ],
   moods: [
-    ["playful", ["cute", "happy", "playful", "fun", "cartoon", "comedy"]],
+    ["playful", ["cute", "happy", "playful", "fun", "cartoon", "comedy", "મજેદાર", "हास्य"]],
     ["dark", ["dark", "scary", "horror", "mysterious", "creepy"]],
     ["dreamy", ["dream", "magic", "fantasy", "beautiful", "ethereal"]],
     ["peaceful", ["calm", "peaceful", "relaxing", "serene", "tranquil"]],
@@ -49,11 +47,9 @@ const vocab = {
     ["slow pan", ["pan left", "pan right", "slow pan"]]
   ]
 };
-// Lightweight multilingual phrase normalization for English, Hindi, Gujarati and Roman Gujarati.
-// Keep the original prompt for display; use normalized tokens only for scene/action intent matching.
 const multilingual = [
-  [/कुत्ता|કૂતરો|dog/gi, " dog "], [/आदमी|પુરુષ|માણસ|man|men/gi, " man "],
-  [/चलना|चलते|ચાલવું|ચાલતા|ચાલે|walking|walk/gi, " walking "],
+  [/कुत्ता|કૂતરો|કૂતરી|dog/gi, " dog "], [/आदमी|पुरुष|માણસ|પુરુષ|man|men/gi, " man "],
+  [/चलना|चलते|चलता|ચાલવું|ચાલતા|ચાલે|walking|walk/gi, " walking "],
   [/बनाओ|बनाना|બનાવો|બનાવ|બનાવી|create|make/gi, " make "],
   [/वीडियो|વિડિયો|video/gi, " video "], [/एनिमेशन|એનિમેશન|animation|animated/gi, " animation "],
   [/बिल्ली|બિલાડી|cat/gi, " cat "], [/चूहा|ઉંદર|mouse/gi, " mouse "],
@@ -73,30 +69,42 @@ export function normalizePromptIntent(prompt) {
 }
 const hasPhrase = (text, phrase) => (" " + text + " ").includes(" " + phrase + " ");
 const matches = (text, entries) => entries.find(([, terms]) => terms.some(term => hasPhrase(text, normalizePromptIntent(term))))?.[0] || null;
-
 const subjectLexicon = [
   ["dog", ["dog", "puppy", "કૂતરો", "કૂતરી", "कुत्ता", "कुत्ते"]],
-  ["man", ["man", "men", "person", "boy", "आदमी", "पुरुष", "माणूस", "માણસ", "પુરુષ"]],
+  ["man", ["man", "men", "person", "boy", "आदमी", "पुरुष", "माणूस", "માણસ"]],
   ["woman", ["woman", "girl", "महिला", "औरत", "સ્ત્રી", "છોકરી"]],
-  ["cat", ["cat", "kitten", "बिल्ली", "બિલાડી"]],
-  ["mouse", ["mouse", "rat", "चूहा", "ઉંદર"]],
-  ["bird", ["bird", "पक्षी", "પક્ષી"]],
-  ["horse", ["horse", "घोड़ा", "ઘોડો"]],
-  ["car", ["car", "vehicle", "गाड़ी", "કાર", "ગાડી"]],
-  ["tree", ["tree", "trees", "पेड़", "ઝાડ", "વૃક્ષ"]],
-  ["waterfall", ["waterfall", "धोध", "ધોધ", "झरना"]]
+  ["cat", ["cat", "kitten", "बिल्ली", "બિલાડી"]], ["mouse", ["mouse", "rat", "चूहा", "ઉંદર"]],
+  ["bird", ["bird", "पक्षी", "પક્ષી"]], ["horse", ["horse", "घोड़ा", "ઘોડો"]],
+  ["car", ["car", "vehicle", "गाड़ी", "કાર", "ગાડી"]], ["tree", ["tree", "trees", "पेड़", "ઝાડ", "વૃક્ષ"]],
+  ["waterfall", ["waterfall", "ધોધ", "झरना"]]
 ];
 const detectedSubjects = text => subjectLexicon.filter(([, terms]) => terms.some(term => hasPhrase(text, normalizePromptIntent(term)))).map(([name]) => name);
 const titleCase = text => text.replace(/\b[a-z]/g, c => c.toUpperCase());
-
+function buildActionForSubjects(subjects, action, fallback) {
+  if (!subjects.length) return fallback;
+  const names = subjects.join(" and ");
+  const verbs = {
+    walking: "walk forward with a natural alternating gait and subtle body bounce",
+    running: "run forward with alternating leg cycles and arm/body motion",
+    flying: "travel through the air with sustained movement and gentle banking",
+    dancing: "perform rhythmic coordinated movement",
+    chasing: "move in pursuit with changing distance and responsive motion",
+    spinning: "rotate continuously around the center",
+    rising: "rise gradually through the frame",
+    flowing: "flow continuously with ripples and changing shape",
+    exploding: "expand rapidly outward, then dissipate",
+    moving: "move continuously with visible directional motion",
+    still: "remain mostly still with subtle environmental motion"
+  };
+  return `${names} ${verbs[action] || fallback}`;
+}
 export function planStoryboard(prompt, duration = 6, style = "Cinematic") {
-  const original = String(prompt || "").trim();
-  const text = normalizePromptIntent(original);
-  const scene = (hasPhrase(text, "dog") && hasPhrase(text, "man")) ? "dogman" : matches(text, vocab.scenes) || "general";
+  const original = String(prompt || "").trim(), text = normalizePromptIntent(original);
+  const subjects = detectedSubjects(text);
+  const scene = (subjects.includes("dog") && subjects.includes("man")) ? "dogman" : matches(text, vocab.scenes) || "general";
   const action = matches(text, vocab.actions) || (/(animation|animated|video|make|create)/.test(text) ? "moving" : "still");
   const mood = matches(text, vocab.moods) || "cinematic";
-  const camera = matches(text, vocab.cameras) || (scene === "waterfall" || scene === "forest" || scene === "mountain" ? "wide shot" : "tracking shot");
-  const subjects = detectedSubjects(text);
+  const camera = matches(text, vocab.cameras) || (["waterfall","forest","mountain"].includes(scene) ? "wide shot" : "tracking shot");
   const environment = scene === "waterfall" ? "lush forest, rocky cliff, waterfall pool and mist"
     : scene === "forest" ? "layered green woodland, leafy canopy and natural ground"
     : scene === "catmouse" ? "bright storybook outdoor chase setting"
@@ -111,7 +119,8 @@ export function planStoryboard(prompt, duration = 6, style = "Cinematic") {
     : scene === "dogman" ? "park path, a human companion and a dog walking together"
     : scene === "person" ? "stylized character-focused scene"
     : "visual setting inferred from the prompt";
-  const actionPhrase = scene === "dogman" && action === "walking" ? "a man and his dog walk side-by-side along a path with alternating leg cycles and synchronized forward movement"
+  const actionPhrase = scene === "dogman" && action === "walking"
+    ? "a man and his dog walk side-by-side along a path with alternating leg cycles and synchronized forward movement"
     : action === "chasing" ? "subjects pursue one another"
     : action === "running" ? "subject runs across the scene"
     : action === "flying" ? "subject travels through the air"
@@ -129,7 +138,7 @@ export function planStoryboard(prompt, duration = 6, style = "Cinematic") {
     { start: .75, end: 1, shot: "Closing shot", direction: "Complete the action, settle the motion and finish on a clear visual moment.", motion: { camera, action: "settle", subjects } }
   ];
   return {
-    version: "local-storyboard-v2", originalPrompt: original, normalizedPrompt: text, scene, subjects,
+    version: "local-storyboard-v3", originalPrompt: original, normalizedPrompt: text, scene, subjects,
     environment, action, actionPhrase, mood, camera, style, duration,
     visualKeywords: original.split(/[,.!?;]+/).map(s => s.trim()).filter(Boolean),
     beats, confidence: scene === "general" || action === "moving" ? "low" : "rule-based",
