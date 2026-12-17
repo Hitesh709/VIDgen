@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { getCanvasDimensions } from "../src/renderDimensions.js";
 import { planStoryboard } from "../src/promptPlanner.js";
+import { getRenderSettings, supportedDurations } from "../src/renderConfig.js";
 
 const cases = [
   {
@@ -128,3 +129,14 @@ assert.match(styleCues.visualCues.detail, /anime-inspired/i);
 assert.equal(styleCues.visualCues.colors, "blue accents");
 assert.ok(styleCues.sceneAssets.includes("sunbeams"));
 console.log(`Phase 1 prompt detail tests and Phase 2 visual asset planning passed: ${phaseOneCueCases.length} scenes plus style cues.`);
+
+for (const duration of supportedDurations) {
+  const settings = getRenderSettings(duration);
+  assert.equal(settings.duration, duration);
+  assert.equal(settings.fps, 18);
+  assert.equal(settings.frames, duration * 18);
+  assert.ok(settings.videoBitsPerSecond <= 1200000, "Low-memory bitrate cap");
+}
+assert.throws(() => getRenderSettings(120), /supports 6, 15, 30, or 60/);
+assert.throws(() => getRenderSettings(0), RangeError);
+console.log("Phase 4 composer tests passed: 6/15/30/60s clips, 18 FPS bounded frame counts and bitrate validation.");
