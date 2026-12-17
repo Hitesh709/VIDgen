@@ -134,7 +134,7 @@ function App() {
                 <label><span><Clapperboard size={14}/> VISUAL STYLE</span><div className="select-wrap"><select value={style} onChange={(e) => setStyle(e.target.value)}><option>Cinematic</option><option>Photorealistic</option><option>Anime</option><option>3D animation</option><option>Documentary</option><option>Vintage film</option></select><ChevronDown size={14}/></div></label>
                 <label className="ratio-field"><span><Film size={14}/> ASPECT RATIO</span><div className="select-wrap"><select value={ratio} onChange={(e) => setRatio(e.target.value)} aria-label="Video aspect ratio"><option>16:9</option><option>9:16</option><option>1:1</option><option>3:2</option></select><ChevronDown size={14}/></div></label>
               </div>
-              <button className="generate-button" onClick={generate} disabled={isGenerating}><Sparkles size={17}/> {isGenerating ? `Generating ${progress}%…` : "Generate video"} <span>{isGenerating ? <LoaderCircle className="spin" size={16}/> : "↗"}</span></button>
+              <button className="generate-button" onClick={generate}><Sparkles size={17}/> {isGenerating ? `Cancel render · ${progress}%` : "Generate video"} <span>{isGenerating ? <X size={16}/> : "↗"}</span></button>
               <div className="fine-print">Vercel-hosted Studio renders motion-graphic MP4s locally in your browser. This is not photorealistic diffusion video.</div>
               {message && <div className={`notice ${status === "demo" ? "notice-info" : ""}`}><span>{status === "demo" ? <Check size={15}/> : <AudioLines size={15}/>}</span><p>{message}</p><button onClick={() => setMessage("")} aria-label="Dismiss"><X size={14}/></button></div>}
             </div>
