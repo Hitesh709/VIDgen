@@ -7,9 +7,9 @@
  */
 const vocab = {
   scenes: [
-    ["waterfall", ["waterfall", "water fall", "cascade"]],
-    ["forest", ["forest", "woods", "green trees", "trees", "jungle", "nature", "natural"]],
-    ["catmouse", ["cat and mouse", "cat mouse", "tom and jerry", "kitten", "mouse", "cat"]],
+    ["waterfall", ["waterfall", "water fall", "cascade", "ધોધ", "झरना"]],
+    ["forest", ["forest", "woods", "green trees", "trees", "jungle", "nature", "natural", "જંગલ", "વન", "ઝાડ", "વૃક્ષ", "जंगल", "वन", "पेड़", "वृक्ष"]],
+    ["catmouse", ["cat and mouse", "cat mouse", "tom and jerry", "kitten", "mouse", "cat", "બિલાડી અને ઉંદર", "बिल्ली और चूहा"]],
     ["space", ["space", "planet", "galaxy", "astronaut", "rocket", "stars"]],
     ["ocean", ["ocean", "sea", "beach", "underwater", "fish", "wave"]],
     ["city", ["city", "street", "buildings", "skyscraper", "traffic"]],
@@ -18,7 +18,7 @@ const vocab = {
     ["sky", ["sunset", "sunrise", "sun", "sky", "cloud", "rainbow"]],
     ["mountain", ["mountain", "hills", "snow", "landscape", "valley"]],
     ["dragon", ["dragon", "monster", "creature"]],
-    ["dogman", ["dog man", "man dog", "dog walking", "dog and man", "man and dog"]],\n    ["person", ["person", "man", "woman", "boy", "girl", "dancer", "hero", "character"]]
+    ["dogman", ["dog man", "man dog", "dog walking", "dog and man", "man and dog", "dog with man", "man with dog", "કૂતરો માણસ", "કૂતરો અને માણસ", "માણસ અને કૂતરો", "कुत्ता आदमी", "कुत्ता और आदमी", "आदमी और कुत्ता", "man ane dog", "dog ane man", "dog sathe man"]],\n    ["person", ["person", "man", "woman", "boy", "girl", "dancer", "hero", "character"]]
   ],
   actions: [
     ["chasing", ["chase", "chasing", "running after", "follow"]],
@@ -28,7 +28,7 @@ const vocab = {
     ["dancing", ["dance", "dancing", "ballet"]],
     ["spinning", ["spin", "spinning", "rotate", "turning"]],
     ["exploding", ["explode", "explosion", "burst"]],
-    ["walking", ["walk", "walking", "stroll"]],
+    ["walking", ["walk", "walking", "stroll", "ચાલતા", "ચાલવું", "ચાલે", "चलते", "चलना", "टहलना", "walk kar", "walking kare"]],
     ["rising", ["rise", "rising", "emerge", "sunrise", "grow"]],
     ["moving", ["move", "moving", "animation", "animated", "motion"]]
   ],
@@ -92,9 +92,9 @@ export function planStoryboard(prompt, duration = 6, style = "Cinematic") {
     : scene === "sky" ? "open sky, clouds and warm sunlight"
     : scene === "mountain" ? "layered mountains, hills and scenic horizon"
     : scene === "dragon" ? "fantasy landscape with dramatic scale"
-    : scene === "person" ? "stylized character-focused scene"
+    : scene === "dogman" ? "park path, a human companion and a dog walking together"\n    : scene === "person" ? "stylized character-focused scene"
     : "visual setting inferred from the prompt";
-  const actionPhrase = action === "chasing" ? "subjects pursue one another"
+  const actionPhrase = scene === "dogman" && action === "walking" ? "a man and his dog walk side-by-side along a path with alternating leg cycles and synchronized forward movement"\n    : action === "chasing" ? "subjects pursue one another"
     : action === "running" ? "subject runs across the scene"
     : action === "flying" ? "subject travels through the air"
     : action === "flowing" ? "water or elements flow continuously"
