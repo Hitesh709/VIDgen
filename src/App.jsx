@@ -75,6 +75,7 @@ function App() {
       return;
     }
     setFile(selected);
+    setStatus("idle");
     setMessage(selected.name + " added as a visual reference.");
   }
 
@@ -117,7 +118,7 @@ function App() {
 
               {storyboard && mode === "Text to video" && <div className="storyboard-preview" aria-live="polite"><div className="storyboard-head"><Sparkles size={15}/><strong>Prompt storyboard</strong><span>{storyboard.confidence === "low" ? "General scene" : "Prompt matched"}</span></div><div className="storyboard-meta"><b>Scene:</b> {storyboard.scene} <b>Action:</b> {storyboard.action} <b>Camera:</b> {storyboard.camera}</div><p>{storyboard.environment}</p><ol>{storyboard.beats.map((beat) => <li key={beat.shot}><strong>{beat.shot}</strong> — {beat.direction}</li>)}</ol><small>Local prompt planner · review the visual plan before generating</small></div>}
 
-              {mode === "Image to video" && <div className="upload-zone" onClick={() => fileRef.current?.click()} role="button" tabIndex={0} onKeyDown={(e) => e.key === "Enter" && fileRef.current?.click()}><Upload size={19}/><span>{file ? file.name : "Upload a reference image or video"}</span><small>PNG, JPG, WEBP or MP4</small><input ref={fileRef} type="file" accept="image/*,video/*" hidden onChange={chooseFile}/></div>}
+              {mode === "Image to video" && <div className="upload-zone" onClick={() => fileRef.current?.click()} role="button" tabIndex={0} onKeyDown={(e) => e.key === "Enter" && fileRef.current?.click()}><Upload size={19}/><span>{file ? file.name : "Upload a reference image"}</span><small>PNG, JPG, WEBP</small><input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={chooseFile}/></div>}
 
               <div className="field-label settings-title">DIRECT THE DETAILS</div>
               <div className="settings-grid">
