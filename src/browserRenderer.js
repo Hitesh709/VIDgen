@@ -75,10 +75,39 @@ function drawWaterfallScene(ctx, width, height, t, style, elapsed = 0) {
   ctx.fillStyle="#163e30";ctx.font="bold 25px system-ui,sans-serif";ctx.textAlign="center";ctx.fillText("FOREST WATERFALL",width/2,height*.08);
 }
 
+function drawDogManScene(ctx, width, height, elapsed = 0) {
+  // Simple readable two-subject walk cycle; limbs alternate continuously.
+  const sky=ctx.createLinearGradient(0,0,0,height);sky.addColorStop(0,"#a8d8f2");sky.addColorStop(1,"#e7f3ce");ctx.fillStyle=sky;ctx.fillRect(0,0,width,height);
+  ctx.fillStyle="#5d9d55";ctx.fillRect(0,height*.68,width,height*.32);
+  ctx.fillStyle="#b8a27b";ctx.fillRect(0,height*.78,width,height*.22);
+  for(let i=0;i<7;i++){ctx.fillStyle="#3f7d48";ctx.beginPath();ctx.arc(i*110+35,height*.43,35+(i%3)*9,0,Math.PI*2);ctx.fill();}
+  const phase=elapsed*7, manX=width*(.42+.06*Math.sin(elapsed*.35)), ground=height*.76;
+  ctx.save();ctx.translate(manX,ground);
+  // legs
+  ctx.strokeStyle="#24354c";ctx.lineWidth=13;ctx.lineCap="round";
+  ctx.beginPath();ctx.moveTo(-8,-48);ctx.lineTo(-12+Math.sin(phase)*17,0);ctx.moveTo(8,-48);ctx.lineTo(12-Math.sin(phase)*17,0);ctx.stroke();
+  // body and head
+  ctx.fillStyle="#315f9a";ctx.fillRect(-22,-116,44,67);
+  ctx.fillStyle="#e9b68e";ctx.beginPath();ctx.arc(0,-135,20,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle="#e9b68e";ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(-17,-105);ctx.lineTo(-31+Math.sin(phase)*8,-73);ctx.moveTo(17,-105);ctx.lineTo(28,-82);ctx.stroke();
+  ctx.restore();
+  const dogX=manX-95, dogY=ground-24;
+  ctx.save();ctx.translate(dogX,dogY);
+  ctx.fillStyle="#bd824b";ctx.beginPath();ctx.ellipse(0,0,34,20,0,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(29,-12,18,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#7e5033";ctx.beginPath();ctx.ellipse(18,-27,8,14,-.4,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle="#8c603b";ctx.lineWidth=7;ctx.lineCap="round";ctx.beginPath();
+  ctx.moveTo(-20,12);ctx.lineTo(-23+Math.sin(phase)*12,31);ctx.moveTo(-3,12);ctx.lineTo(-3-Math.sin(phase)*12,31);
+  ctx.moveTo(12,12);ctx.lineTo(15-Math.sin(phase)*12,31);ctx.moveTo(25,10);ctx.lineTo(27+Math.sin(phase)*12,30);ctx.stroke();
+  ctx.strokeStyle="#8c603b";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-30,-5);ctx.quadraticCurveTo(-48,-18,-44,-30);ctx.stroke();
+  ctx.fillStyle="#222";ctx.beginPath();ctx.arc(35,-15,2.5,0,Math.PI*2);ctx.fill();ctx.restore();
+  ctx.fillStyle="#18354b";ctx.font="bold 25px system-ui,sans-serif";ctx.textAlign="center";ctx.fillText("A MAN WALKING WITH HIS DOG",width/2,height*.1);
+}
+
 function drawPromptScene(ctx, width, height, t, plan, prompt, style, elapsed = 0) {
   const p = plan.scene;
   if (p === "waterfall") { drawWaterfallScene(ctx,width,height,t,style,elapsed); return; }
-  if (p === "catmouse") { drawCatMouseScene(ctx,width,height,t,style,elapsed); return; }
+  if (p === "catmouse") { drawCatMouseScene(ctx,width,height,t,style,elapsed); return; }\n  if (p === "dogman") { drawDogManScene(ctx,width,height,elapsed); return; }
   const palettesByScene = {
     space:["#030719","#182c62","#a9d9ff"], ocean:["#064c71","#13a3b7","#c5f6ff"],
     city:["#18223c","#465c7d","#ffd27b"], car:["#15243b","#3a506e","#f5ba57"],
