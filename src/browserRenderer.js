@@ -73,9 +73,72 @@ function drawWaterfallScene(ctx, width, height, t, style) {
   ctx.fillStyle="#163e30";ctx.font="bold 25px system-ui,sans-serif";ctx.textAlign="center";ctx.fillText("FOREST WATERFALL",width/2,height*.08);
 }
 
+// Lightweight local prompt planner: extracts scene, subjects, mood and motion
+// from natural-language requests, then selects a matching visual composition.
+function planPrompt(prompt) {
+  const p = prompt.toLowerCase();
+  const has = (...terms) => terms.some(term => p.includes(term));
+  const scene = has("waterfall","water fall","forest","green trees","nature","natural") ? "waterfall"
+    : has("cat","mouse","kitten","tom and jerry") ? "catmouse"
+    : has("space","planet","galaxy","astronaut","rocket","stars") ? "space"
+    : has("ocean","sea","beach","underwater","fish","wave") ? "ocean"
+    : has("city","street","buildings","skyscraper","traffic") ? "city"
+    : has("car","race","racing","vehicle") ? "car"
+    : has("flower","garden","butterfly","plants") ? "garden"
+    : has("sunset","sunrise","sun","sky","cloud") ? "sky"
+    : has("mountain","hills","snow","landscape") ? "mountain"
+    : "abstract";
+  const motion = has("run","running","chase","chasing","fly","flying","fall","falling","flow","flowing","waterfall","wave","waves","moving","motion","animation","animated","dance","dancing","spin","spinning","race","racing");
+  const mood = has("happy","cute","playful","fun") ? "playful" : has("dark","scary","horror","mysterious") ? "dark" : has("dream","magic","fantasy","beautiful") ? "dreamy" : "cinematic";
+  return { scene, motion, mood, subjects: p.split(/[^a-z]+/).filter(Boolean).slice(0, 12) };
+}
+
+function drawPromptScene(ctx, width, height, t, plan, prompt, style) {
+  const p = plan.scene;
+  if (p === "waterfall") { drawWaterfallScene(ctx,width,height,t,style); return; }
+  if (p === "catmouse") { drawCatMouseScene(ctx,width,height,t,style); return; }
+  const palettesByScene = {
+    space:["#030719","#182c62","#a9d9ff"], ocean:["#064c71","#13a3b7","#c5f6ff"],
+    city:["#18223c","#465c7d","#ffd27b"], car:["#15243b","#3a506e","#f5ba57"],
+    garden:["#b5e8c7","#4b9c62","#ffd66e"], sky:["#f6a77a","#7e83bc","#fff0bb"],
+    mountain:["#6ba8d5","#2c5277","#f4e8c9"], abstract:["#07142d","#315d91","#f0ac67"]
+  };
+  const [a,b,accent]=palettesByScene[p]||palettesByScene.abstract;
+  const g=ctx.createLinearGradient(0,0,0,height);g.addColorStop(0,a);g.addColorStop(1,b);ctx.fillStyle=g;ctx.fillRect(0,0,width,height);
+  if(p==="space"){
+    for(let i=0;i<90;i++){const x=(i*83)%width,y=(i*47)%height;ctx.fillStyle="#ffffff"+(i%3?"aa":"ff");ctx.beginPath();ctx.arc(x,y,1+(i%3),0,Math.PI*2);ctx.fill();}
+    ctx.fillStyle=accent;ctx.beginPath();ctx.arc(width*(.5+.04*Math.sin(t*5)),height*.43,height*.19,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle="#9bc9ff";ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(width*.5,height*.43,height*.28,height*.09,t*.5,0,Math.PI*2);ctx.stroke();
+    ctx.fillStyle="#e8f5ff";ctx.font="bold 23px system-ui";ctx.textAlign="center";ctx.fillText("EXPLORE THE COSMOS",width/2,height*.12);
+  } else if(p==="ocean"){
+    ctx.fillStyle="#06415b";ctx.fillRect(0,height*.55,width,height*.45);
+    for(let i=0;i<12;i++){const y=height*(.52+i*.035),x=((t*width*.45+i*67)%width);ctx.strokeStyle=i%2?"#8ce6ee":"#d0fbff";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+35,y-12,x+70,y);ctx.stroke();}
+    ctx.fillStyle=accent;ctx.beginPath();ctx.arc(width*.75,height*.3,height*.09,0,Math.PI*2);ctx.fill();
+  } else if(p==="city"){
+    ctx.fillStyle="#111c31";ctx.fillRect(0,height*.48,width,height*.52);
+    for(let i=0;i<12;i++){const x=i*width/12,w=width/16,h=height*(.18+(i%5)*.07);ctx.fillStyle=i%2?"#263d5c":"#344968";ctx.fillRect(x,height*.5-h,w,h);for(let j=0;j<5;j++){ctx.fillStyle="#ffd57a";ctx.fillRect(x+5,height*.5-h+8+j*12,4,5);}}
+    ctx.fillStyle="#f4c56d";ctx.beginPath();ctx.arc(width*.75,height*.22,height*.07,0,Math.PI*2);ctx.fill();
+  } else if(p==="car"){
+    ctx.fillStyle="#1b2a3c";ctx.fillRect(0,height*.65,width,height*.35);ctx.strokeStyle="#d7dce2";ctx.setLineDash([25,20]);ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(0,height*.82);ctx.lineTo(width,height*.82);ctx.stroke();ctx.setLineDash([]);
+    const x=width*(.15+.65*t);ctx.fillStyle=accent;ctx.beginPath();ctx.moveTo(x-55,height*.65);ctx.lineTo(x-35,height*.53);ctx.lineTo(x+30,height*.53);ctx.lineTo(x+55,height*.65);ctx.closePath();ctx.fill();ctx.fillRect(x-60,height*.65,120,24);ctx.fillStyle="#111827";ctx.beginPath();ctx.arc(x-35,height*.71,13,0,Math.PI*2);ctx.arc(x+38,height*.71,13,0,Math.PI*2);ctx.fill();
+  } else if(p==="garden"){
+    ctx.fillStyle="#3d8c4c";ctx.fillRect(0,height*.68,width,height*.32);for(let i=0;i<14;i++){const x=i*width/14,y=height*(.28+(i%4)*.08);ctx.strokeStyle="#2e7443";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x,height*.7);ctx.lineTo(x,y);ctx.stroke();ctx.fillStyle=["#f8a5c2","#ffd86d","#a6c7ff"][i%3];for(let k=0;k<5;k++){ctx.beginPath();ctx.arc(x+Math.cos(k*1.25)*12,y+Math.sin(k*1.25)*12,8,0,Math.PI*2);ctx.fill();}}
+  } else if(p==="sky"){
+    ctx.fillStyle=accent;ctx.beginPath();ctx.arc(width*(.72+.03*Math.sin(t*3)),height*.35,height*.13,0,Math.PI*2);ctx.fill();for(let i=0;i<5;i++){ctx.fillStyle="#ffffff88";ctx.beginPath();ctx.ellipse(width*(.12+i*.2),height*(.3+(i%2)*.13),42,15,0,0,Math.PI*2);ctx.fill();}
+  } else if(p==="mountain"){
+    ctx.fillStyle="#263e57";ctx.beginPath();ctx.moveTo(0,height*.75);ctx.lineTo(width*.25,height*.25);ctx.lineTo(width*.48,height*.72);ctx.lineTo(width*.7,height*.2);ctx.lineTo(width,height*.75);ctx.lineTo(width,height);ctx.lineTo(0,height);ctx.fill();ctx.fillStyle="#e8f5ff";ctx.beginPath();ctx.moveTo(width*.25,height*.25);ctx.lineTo(width*.18,height*.4);ctx.lineTo(width*.28,height*.37);ctx.lineTo(width*.35,height*.48);ctx.closePath();ctx.fill();
+  } else {
+    const x=width*(.5+.15*Math.sin(t*6)),y=height*(.48+.1*Math.cos(t*5));ctx.fillStyle=accent;ctx.beginPath();ctx.arc(x,y,height*.16,0,Math.PI*2);ctx.fill();for(let i=0;i<8;i++){ctx.strokeStyle=accent+"88";ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,height*(.2+i*.04),t+i,t+i+1.2);ctx.stroke();}
+  }
+  const headline=plan.subjects.slice(0,5).join(" ").toUpperCase()||"YOUR STORY";
+  ctx.fillStyle="#ffffffdd";ctx.font="bold 22px system-ui,sans-serif";ctx.textAlign="center";ctx.fillText(headline,width/2,height*.1,width*.9);
+  ctx.fillStyle="#ffffff99";ctx.font="14px system-ui,sans-serif";ctx.fillText(plan.mood.toUpperCase()+" / "+style.toUpperCase(),width/2,height*.94);
+}
+
 function drawFrame(ctx, width, height, prompt, style, seconds, t) {
-  if (/cat.*mouse|mouse.*cat/i.test(prompt)) { drawCatMouseScene(ctx, width, height, t, style); return; }
-  if (/waterfall|water fall|forest|green trees|nature|natural/i.test(prompt)) { drawWaterfallScene(ctx, width, height, t, style); return; }
+  const promptPlan = planPrompt(prompt);
+  drawPromptScene(ctx, width, height, t, promptPlan, prompt, style);
+  return;
   const [top, mid, glow] = paletteFor(prompt);
   const gradient = ctx.createLinearGradient(0, 0, 0, height);
   gradient.addColorStop(0, top);
