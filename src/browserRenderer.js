@@ -107,7 +107,8 @@ function drawDogManScene(ctx, width, height, elapsed = 0) {
 function drawPromptScene(ctx, width, height, t, plan, prompt, style, elapsed = 0) {
   const p = plan.scene;
   if (p === "waterfall") { drawWaterfallScene(ctx,width,height,t,style,elapsed); return; }
-  if (p === "catmouse") { drawCatMouseScene(ctx,width,height,t,style,elapsed); return; }\n  if (p === "dogman") { drawDogManScene(ctx,width,height,elapsed); return; }
+  if (p === "catmouse") { drawCatMouseScene(ctx,width,height,t,style,elapsed); return; }
+  if (p === "dogman") { drawDogManScene(ctx,width,height,elapsed); return; }
   if (p === "forest" && plan.action === "walking" && plan.subjects.includes("man")) { drawDogManScene(ctx,width,height,elapsed); return; }
   const palettesByScene = {
     space:["#030719","#182c62","#a9d9ff"], ocean:["#064c71","#13a3b7","#c5f6ff"],
