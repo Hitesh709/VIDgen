@@ -89,46 +89,70 @@ export async function renderInBrowser({ prompt, duration, style, onProgress }) {
   if (!("MediaRecorder" in window) || !HTMLCanvasElement.prototype.captureStream) {
     throw new Error("This browser doesn't support local video recording. Please use an updated Chrome or Edge browser.");
   }
+
   const canvas = document.createElement("canvas");
   canvas.width = 640;
-  canvas.height = 426; // 3:2 output to match Studio aspect-ratio setting
+  canvas.height = 426;
   const ctx = canvas.getContext("2d", { alpha: false });
+  if (!ctx) throw new Error("Could not create the video canvas in this browser.");
+
   const stream = canvas.captureStream(12);
   const mimeType = MediaRecorder.isTypeSupported("video/webm;codecs=vp9")
     ? "video/webm;codecs=vp9" : "video/webm";
-  const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 1800000 });
-  const chunks = [];
-  recorder.ondataavailable = event => { if (event.data.size) chunks.push(event.data); };
-  const finished = new Promise((resolve, reject) => {
-    recorder.onstop = () => resolve(new Blob(chunks, { type: "video/webm" }));
-    recorder.onerror = () => reject(new Error("Browser video recording failed."));
-  });
-  recorder.start(500);
-  const frames = Math.max(24, duration * 12);
-  const start = performance.now();
-  for (let frame = 0; frame < frames; frame++) {
-    const t = frame / frames;
-    drawFrame(ctx, canvas.width, canvas.height, prompt, style, duration, t);
-    onProgress?.(Math.round((frame / frames) * 65), "Rendering scenes locally in your browser…");
-    await new Promise(resolve => setTimeout(resolve, 1000 / 12));
-  }
-  recorder.stop();
-  stream.getTracks().forEach(track => track.stop());
-  const webm = await finished;
-  onProgress?.(68, "Converting the finished video to MP4…");
+  let recorder;
+  let webm;
+  try {
+    recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 1800000 });
+    const chunks = [];
+    const finished = new Promise((resolve, reject) => {
+      recorder.ondataavailable = event => { if (event.data.size) chunks.push(event.data); };
+      recorder.onstop = () => resolve(new Blob(chunks, { type: "video/webm" }));
+      recorder.onerror = () => reject(new Error("Browser video recording failed. Try a shorter clip or another browser."));
+    });
 
+    recorder.start(500);
+    const frames = Math.max(24, duration * 12);
+    for (let frame = 0; frame < frames; frame++) {
+      const t = frame / frames;
+      drawFrame(ctx, canvas.width, canvas.height, prompt, style, duration, t);
+      onProgress?.(Math.round((frame / frames) * 65), "Rendering motion graphics locally in your browser…");
+      await new Promise(resolve => setTimeout(resolve, 1000 / 12));
+    }
+    if (recorder.state !== "inactive") recorder.stop();
+    webm = await finished;
+  } catch (error) {
+    if (recorder && recorder.state !== "inactive") {
+      try { recorder.stop(); } catch { /* already stopped */ }
+    }
+    throw error;
+  } finally {
+    stream.getTracks().forEach(track => track.stop());
+  }
+
+  onProgress?.(68, "Converting the finished video to MP4…");
   const ffmpeg = new FFmpeg();
   const base = "https://unpkg.com/@ffmpeg/core@0.12.6/dist/umd";
-  await ffmpeg.load({
-    coreURL: await toBlobURL(`${base}/ffmpeg-core.js`, "text/javascript"),
-    wasmURL: await toBlobURL(`${base}/ffmpeg-core.wasm`, "application/wasm"),
-  });
-  await ffmpeg.writeFile("input.webm", new Uint8Array(await webm.arrayBuffer()));
-  await ffmpeg.exec(["-i", "input.webm", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "26", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "output.mp4"]);
-  const data = await ffmpeg.readFile("output.mp4");
-  await ffmpeg.deleteFile("input.webm");
-  await ffmpeg.deleteFile("output.mp4");
-  ffmpeg.terminate();
-  onProgress?.(100, "MP4 is ready to download.");
-  return new Blob([data], { type: "video/mp4" });
+  let loaded = false;
+  try {
+    await ffmpeg.load({
+      coreURL: await toBlobURL(`${base}/ffmpeg-core.js`, "text/javascript"),
+      wasmURL: await toBlobURL(`${base}/ffmpeg-core.wasm`, "application/wasm"),
+    });
+    loaded = true;
+    await ffmpeg.writeFile("input.webm", new Uint8Array(await webm.arrayBuffer()));
+    const exitCode = await ffmpeg.exec(["-i", "input.webm", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "26", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "output.mp4"]);
+    if (exitCode !== 0) throw new Error("MP4 conversion failed. Please try a shorter clip.");
+    const data = await ffmpeg.readFile("output.mp4");
+    onProgress?.(100, "MP4 is ready to download.");
+    return new Blob([data], { type: "video/mp4" });
+  } catch (error) {
+    const detail = error?.message || "Unknown conversion error.";
+    throw new Error(`Could not convert the browser recording to MP4. Check your connection and try a shorter clip. ${detail}`);
+  } finally {
+    if (loaded) {
+      try { await ffmpeg.deleteFile("input.webm"); } catch { /* temporary file cleanup */ }
+      try { await ffmpeg.deleteFile("output.mp4"); } catch { /* temporary file cleanup */ }
+    }
+    ffmpeg.terminate();
+  }
 }
