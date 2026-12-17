@@ -49,3 +49,18 @@ for (const [prompt, scene, action] of multilingualCases) {
   assert.equal(plan.action, action, `Multilingual prompt "${prompt}" action`);
 }
 console.log(`Multilingual prompt tests passed: ${multilingualCases.length} Hindi/Gujarati/English/Roman Gujarati prompts.`);
+
+const detailCases = [
+  { prompt: "A man and dog walk through a park", subjects: ["dog", "man"], scene: "dogman", action: "walking" },
+  { prompt: "એક માણસ અને કૂતરો પાર્કમાં ચાલે છે", subjects: ["dog", "man"], scene: "dogman", action: "walking" },
+  { prompt: "एक आदमी और कुत्ता पार्क में चलते हैं", subjects: ["dog", "man"], scene: "dogman", action: "walking" },
+  { prompt: "Man ane kutro park ma chale chhe", subjects: ["dog", "man"], scene: "dogman", action: "walking" }
+];
+for (const item of detailCases) {
+  const plan = planStoryboard(item.prompt, 15, "3D animation");
+  assert.equal(plan.scene, item.scene, `Prompt scene: ${item.prompt}`);
+  assert.equal(plan.action, item.action, `Prompt action: ${item.prompt}`);
+  assert.deepEqual(plan.subjects, item.subjects, `Prompt subjects: ${item.prompt}`);
+  assert.equal(plan.interpretation.action, item.action);
+}
+console.log(`Detailed multilingual interpretation tests passed: ${detailCases.length}.`);
