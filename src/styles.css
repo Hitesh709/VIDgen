@@ -10,3 +10,19 @@
 .generate-button:disabled{opacity:.7;cursor:wait}
 .spin{animation:vidgen-spin 1s linear infinite}
 @keyframes vidgen-spin{to{transform:rotate(360deg)}}
+
+/* Prompt storyboard: contained, readable card on desktop and phones */
+.storyboard-preview{margin-top:12px;padding:12px;border:1px solid #302b49;border-radius:9px;background:#141322;color:#bfc0d2;min-width:0;overflow-wrap:anywhere}
+.storyboard-head{display:flex;align-items:center;gap:7px;color:#c7b8ff;font-size:11px;flex-wrap:wrap}
+.storyboard-head span{margin-left:auto;color:#85809f;font-size:9px}
+.storyboard-meta{display:flex;flex-wrap:wrap;gap:5px 8px;margin-top:10px;font-size:10px;color:#b8b5ce}
+.storyboard-meta b{color:#ded8f6}
+.storyboard-preview>p{font-size:10px;line-height:1.55;color:#8f91aa;margin:8px 0}
+.storyboard-preview ol{margin:8px 0 0;padding-left:18px}
+.storyboard-preview li{font-size:10px;line-height:1.6;margin:6px 0;color:#a9abc0}
+.storyboard-preview li strong{color:#d4c9fa}
+.storyboard-preview>small{display:block;border-top:1px solid #29263b;padding-top:8px;margin-top:9px;color:#777b94;font-size:8px}
+@media(max-width:430px){.storyboard-preview{padding:10px}.storyboard-head{font-size:10px}.storyboard-meta{font-size:9px}.storyboard-preview li{font-size:9px;line-height:1.55}}
+
+/* Phase 7: compact editing controls */
+.caption-input{width:100%;box-sizing:border-box;background:#101827;border:1px solid #2b3a51;border-radius:10px;padding:12px 14px;color:#eaf0fb;font:inherit;margin:0 0 14px}.caption-input:focus{outline:2px solid #7c83ff;border-color:transparent}.motion-control{display:grid;gap:8px;margin:0 0 18px;color:#aebbd0;font-size:12px}.motion-control span{display:flex;justify-content:space-between;letter-spacing:.08em}.motion-control strong{color:#fff}.motion-control input{width:100%;accent-color:#8b7cff}.motion-control small{color:#7f8da4;font-size:11px}

@@ -1,4 +1,6 @@
 import { useMemo, useRef, useState } from "react";
+import { renderInBrowser } from "./browserRenderer.js";
+import { planStoryboard } from "./promptPlanner.js";
 import {
   Aperture, ArrowDownToLine, AudioLines, Check, ChevronDown, Clapperboard,
   Clock3, Film, ImagePlus, LayoutDashboard, LoaderCircle, Menu, Mic2,
@@ -16,67 +18,65 @@ function App() {
   const [duration, setDuration] = useState("6 seconds");
   const [ratio, setRatio] = useState("3:2");
   const [style, setStyle] = useState("Cinematic");
+  const [soundtrack, setSoundtrack] = useState("Ambient");
+  const [caption, setCaption] = useState("");
+  const [motion, setMotion] = useState(50);
   const [mode, setMode] = useState("Text to video");
   const [status, setStatus] = useState("idle");
+  const [progress, setProgress] = useState(0);
   const [isGenerating, setIsGenerating] = useState(false);
   const [videoUrl, setVideoUrl] = useState("");
+  const [outputType, setOutputType] = useState("mp4");
   const [message, setMessage] = useState("");
   const [file, setFile] = useState(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [storyboardRefresh, setStoryboardRefresh] = useState(0);
   const fileRef = useRef(null);
+  const renderAbortRef = useRef(null);
 
   const promptCount = useMemo(() => prompt.trim().length, [prompt]);
+  const storyboard = useMemo(() => prompt.trim() ? planStoryboard(prompt, Number.parseInt(duration, 10), style) : null, [prompt, duration, style, storyboardRefresh]);
 
   async function generate() {
+    if (isGenerating) { renderAbortRef.current?.abort(); setMessage('Cancelling render…'); return; }
     if (!prompt.trim()) {
       setMessage("Describe the video you want to create first.");
       return;
     }
-    const engineUrl = import.meta.env.VITE_VIDGEN_ENGINE_URL;
-    const engineBase = engineUrl ? (engineUrl.endsWith("/") ? engineUrl.slice(0, -1) : engineUrl) : "";
-    if (!engineUrl) {
-      setStatus("idle");
-      setMessage("VIDgen's independent engine foundation is being built. Connect your own GPU server with VITE_VIDGEN_ENGINE_URL when it is ready.");
+    if (mode === "Image to video" && !file) {
+      setMessage("Upload a reference image first, then describe the motion you want.");
       return;
     }
-    if (mode === "Image to video") {
-      setMessage("CPU-first mode currently supports prompt-to-motion-graphics video. Reference image animation is a later milestone");
-      return;
-    }
+    const renderController = new AbortController();
+    renderAbortRef.current = renderController;
     setIsGenerating(true);
     setVideoUrl("");
+    setProgress(0);
     setStatus("generating");
-    setMessage("Sending your project to the VIDgen engine…");
+    setMessage("Preparing your local VIDgen render…");
     try {
-      const body = new FormData();
-      body.append("prompt", prompt.trim());
-      body.append("duration_seconds", String(Number.parseInt(duration, 10)));
-      body.append("aspect_ratio", ratio);
-      body.append("style", style);
-
-      const start = await fetch(`${engineBase}/jobs`, { method: "POST", body });
-      const first = await start.json();
-      if (!start.ok) throw new Error(first.detail || first.error || "VIDgen engine could not start this job.");
-      if (!first.id) throw new Error("VIDgen engine returned no job ID.");
-      setMessage("VIDgen is rendering your video on its configured model…");
-      for (let attempt = 0; attempt < 180; attempt += 1) {
-        await new Promise(resolve => setTimeout(resolve, 5000));
-        const check = await fetch(`${engineBase}/jobs/${encodeURIComponent(first.id)}`);
-        const result = await check.json();
-        if (!check.ok) throw new Error(result.detail || "Could not read VIDgen job status.");
-        if (result.status === "succeeded" && result.video_url) {
-          setVideoUrl(`${engineBase}${result.video_url}`);
-          setStatus("done");
-          setMessage("Your video was rendered by the VIDgen CPU-first engine.");
-          return;
-        }
-        if (result.status === "failed") throw new Error(result.error || "VIDgen could not complete this render.");
-      }
-      throw new Error("This render is taking longer than expected. Check the project queue and try again.");
+      const blob = await renderInBrowser({
+        prompt: prompt.trim(),
+        duration: Number.parseInt(duration, 10),
+        style,
+        aspectRatio: ratio,
+        soundtrack,
+        caption: caption.trim(),
+        motionStrength: motion / 100,
+        referenceFile: mode === "Image to video" ? file : null,
+        signal: renderController.signal,
+        onProgress: (value, text) => { setProgress(value); setMessage(text); },
+      });
+      const url = URL.createObjectURL(blob);
+      setOutputType(blob.type === "video/mp4" ? "mp4" : "webm");
+      setVideoUrl(url);
+      setStatus("done");
+      setMessage(mode === "Image to video" ? "Your image animation is ready. VIDgen preserved your uploaded image and added cinematic pan and zoom motion." : blob.type === "video/mp4" ? "Your MP4 is ready. It was rendered locally in this browser; no external render server was used." : "MP4 conversion failed on this browser, but your video was saved as WebM instead. You can still play or download it.");
     } catch (error) {
-      setStatus("error");
-      setMessage(error.message || "VIDgen engine request failed.");
+      if (error.name === "AbortError") { setStatus("idle"); setMessage("Render cancelled. You can adjust the prompt and start again."); }
+      else { setStatus("error"); setMessage(error.message || "VIDgen browser render failed."); }
     } finally {
+      renderAbortRef.current = null;
       setIsGenerating(false);
     }
   }
@@ -84,11 +84,17 @@ function App() {
   function chooseFile(event) {
     const selected = event.target.files?.[0];
     if (!selected) return;
-    if (!selected.type.startsWith("image/") && !selected.type.startsWith("video/")) {
-      setMessage("Please choose an image or video file.");
+    if (!selected.type.startsWith("image/")) {
+      setMessage("Please choose a still image (PNG, JPG, or WEBP) for image-to-video.");
+      return;
+    }
+    if (selected.size > 20 * 1024 * 1024) {
+      setMessage("Reference images must be 20 MB or smaller to protect browser memory.");
+      event.target.value = "";
       return;
     }
     setFile(selected);
+    setStatus("idle");
     setMessage(selected.name + " added as a visual reference.");
   }
 
@@ -111,7 +117,7 @@ function App() {
         <header className="topbar">
           <button className="mobile-menu icon-button" onClick={() => setMenuOpen(!menuOpen)} aria-label="Open menu"><Menu size={20}/></button>
           <div className="breadcrumb">Workspace <span>/</span> <strong>Studio</strong></div>
-          <div className="top-actions"><span className="status-pill"><i/> Studio online</span><button className="help-button" onClick={() => setMessage("VIDgen Studio — create a brief and send it to your self-hosted VIDgen engine.")}>Help</button><div className="avatar small">V</div></div>
+          <div className="top-actions"><span className="status-pill"><i/> Studio online</span><button className="help-button" onClick={() => setMessage("VIDgen Studio renders prompt-led motion graphics in your browser and exports MP4.")}>Help</button><div className="avatar small">V</div></div>
         </header>
 
         <div className="content-wrap">
@@ -129,16 +135,22 @@ function App() {
               <label className="field-label" htmlFor="prompt">YOUR VIDEO CONCEPT <span>Be descriptive — set the scene.</span></label>
               <div className="prompt-wrap"><textarea id="prompt" value={prompt} onChange={(e) => { setPrompt(e.target.value); setStatus("idle"); }} placeholder="A cinematic aerial shot sweeping over the lush green valleys of Northeast India at sunrise, soft clouds drifting between mountain peaks, warm golden light, gentle camera movement..." maxLength={1200}/><div className="prompt-footer"><span><Sparkles size={13}/> Be imaginative. Every detail matters.</span><span>{promptCount}/1200</span></div></div>
 
-              {mode === "Image to video" && <div className="upload-zone" onClick={() => fileRef.current?.click()} role="button" tabIndex={0} onKeyDown={(e) => e.key === "Enter" && fileRef.current?.click()}><Upload size={19}/><span>{file ? file.name : "Upload a reference image or video"}</span><small>PNG, JPG, WEBP or MP4</small><input ref={fileRef} type="file" accept="image/*,video/*" hidden onChange={chooseFile}/></div>}
+              {storyboard && mode === "Text to video" && <div className="storyboard-preview" aria-live="polite"><div className="storyboard-head"><Sparkles size={15}/><strong>Prompt storyboard</strong><button className="storyboard-refresh" type="button" onClick={() => setStoryboardRefresh(value => value + 1)} aria-label="Refresh prompt storyboard" title="Refresh storyboard"><span>↻</span> Refresh</button><span>{storyboard.confidence === "low" ? "General scene" : "Prompt matched"}</span></div><div className="storyboard-meta"><b>Scene:</b> {storyboard.scene} <b>Action:</b> {storyboard.action} <b>Camera:</b> {storyboard.camera}</div><p>{storyboard.environment}</p><div className="storyboard-meta"><b>Lighting:</b> {storyboard.visualCues.lighting} <b>Depth:</b> {storyboard.visualCues.depth}</div><div className="storyboard-cues"><span>{storyboard.visualCues.timeOfDay}</span><span>{storyboard.visualCues.colors}</span><span>{storyboard.visualCues.detail}</span></div><div className="storyboard-assets"><b>Visual layers:</b> {storyboard.sceneAssets.map((asset) => <span key={asset}>{asset.replaceAll("-", " ")}</span>)}</div><ol>{storyboard.beats.map((beat) => <li key={beat.shot}><strong>{beat.shot}</strong> — {beat.direction}</li>)}</ol><small>Local prompt planner · procedural scene layers · review the visual plan before generating</small></div>}
+
+              {mode === "Image to video" && <div className="upload-zone" onClick={() => fileRef.current?.click()} role="button" tabIndex={0} onKeyDown={(e) => e.key === "Enter" && fileRef.current?.click()}><Upload size={19}/><span>{file ? file.name : "Upload a reference image"}</span><small>PNG, JPG, WEBP</small><input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={chooseFile}/></div>}
 
               <div className="field-label settings-title">DIRECT THE DETAILS</div>
               <div className="settings-grid">
                 <label><span><Clock3 size={14}/> DURATION</span><div className="select-wrap"><select value={duration} onChange={(e) => setDuration(e.target.value)}><option>6 seconds</option><option>15 seconds</option><option>30 seconds</option><option>60 seconds</option></select><ChevronDown size={14}/></div></label>
                 <label><span><Clapperboard size={14}/> VISUAL STYLE</span><div className="select-wrap"><select value={style} onChange={(e) => setStyle(e.target.value)}><option>Cinematic</option><option>Photorealistic</option><option>Anime</option><option>3D animation</option><option>Documentary</option><option>Vintage film</option></select><ChevronDown size={14}/></div></label>
-                <label className="ratio-field"><span><Film size={14}/> ASPECT RATIO</span><div className="ratio-options">{["3:2"].map(r => <button key={r} className={ratio === r ? "chosen" : ""} onClick={() => setRatio(r)}>{r}</button>)}</div></label>
+                <label className="ratio-field"><span><Film size={14}/> ASPECT RATIO</span><div className="select-wrap"><select value={ratio} onChange={(e) => setRatio(e.target.value)} aria-label="Video aspect ratio"><option>16:9</option><option>9:16</option><option>1:1</option><option>3:2</option></select><ChevronDown size={14}/></div></label>
+                <label><span><AudioLines size={14}/> SOUNDTRACK</span><div className="select-wrap"><select value={soundtrack} onChange={(e) => setSoundtrack(e.target.value)}><option>Ambient</option><option>Off</option></select><ChevronDown size={14}/></div></label>
               </div>
-              <button className="generate-button" onClick={generate} disabled={isGenerating}><Sparkles size={17}/> {isGenerating ? "Generating…" : "Generate video"} <span>{isGenerating ? <LoaderCircle className="spin" size={16}/> : "↗"}</span></button>
-              <div className="fine-print">Your idea stays yours. CPU-first mode uses lightweight procedural motion graphics, not diffusion-generated live-action footage.</div>
+              <label className="field-label settings-title" htmlFor="caption">EDITING — OPTIONAL CAPTION <span>Overlay a short title on your clip.</span></label>
+              <input id="caption" className="caption-input" value={caption} onChange={(e) => setCaption(e.target.value.slice(0, 80))} maxLength={80} placeholder="Add a title or caption (up to 80 characters)" />
+              <label className="motion-control"><span>CAMERA MOTION <strong>{motion}%</strong></span><input type="range" min="0" max="100" step="10" value={motion} onChange={(e) => setMotion(Number(e.target.value))} /><small>Lower = subtle movement · Higher = stronger cinematic push</small></label>
+              <button className="generate-button" onClick={generate}><Sparkles size={17}/> {isGenerating ? `Cancel render · ${progress}%` : "Generate video"} <span>{isGenerating ? <X size={16}/> : "↗"}</span></button>
+              <div className="fine-print">Local browser render · optional synthesized ambient audio · caption & camera controls · MP4/WebM fallback. Procedural motion graphics, not diffusion footage.</div>
               {message && <div className={`notice ${status === "demo" ? "notice-info" : ""}`}><span>{status === "demo" ? <Check size={15}/> : <AudioLines size={15}/>}</span><p>{message}</p><button onClick={() => setMessage("")} aria-label="Dismiss"><X size={14}/></button></div>}
             </div>
 
@@ -152,7 +164,7 @@ function App() {
                     <div className="screen-bottom"><span><span className="red-dot"/> {isGenerating ? "RENDERING VIDEO" : "READY TO CREATE"}</span><span>00:00 / {duration.replace(" seconds","s")}</span></div>
                   </>}
                 </div>
-                {videoUrl && <a className="download-video" href={videoUrl} target="_blank" rel="noreferrer"><ArrowDownToLine size={15}/> Open / download generated video</a>}
+                {videoUrl && <a className="download-video" href={videoUrl} download={`vidgen-video.${outputType}`} target="_blank" rel="noreferrer"><ArrowDownToLine size={15}/> Open / download generated video</a>}
                 <div className="preview-meta"><span><span className="meta-icon"><Film size={14}/></span> {ratio} format</span><span><span className="meta-icon"><WandSparkles size={14}/></span> {style} look</span><span><span className="meta-icon"><Clock3 size={14}/></span> {duration}</span></div>
               </div>
               <div className="tip-card"><div className="tip-icon"><Mic2 size={18}/></div><div><strong>A little creative direction goes a long way.</strong><p>Describe camera movement, lighting, mood and subject to guide your result.</p></div><span className="tip-spark">✳</span></div>

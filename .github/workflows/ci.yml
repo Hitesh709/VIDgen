@@ -1,0 +1,24 @@
+name: VIDgen CI
+on:
+  push:
+    branches: [main, feature/vercel-browser-renderer]
+  pull_request:
+    branches: [main, feature/vercel-browser-renderer]
+  workflow_dispatch:
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        run: npm install
+      - name: Run prompt planner tests
+        run: npm test
+      - name: Build production site
+        run: npm run build
