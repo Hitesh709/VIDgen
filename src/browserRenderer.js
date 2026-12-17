@@ -271,7 +271,7 @@ function drawFrame(ctx, width, height, prompt, style, seconds, t, elapsed = 0, r
   ctx.save(); ctx.translate(width / 2 + drift, height / 2); ctx.scale(zoom, zoom); ctx.translate(-width / 2, -height / 2);
   drawPromptScene(ctx, width, height, t, promptPlan, prompt, style, elapsed); ctx.restore();
 }
-export async function renderInBrowser({ prompt, duration, style, aspectRatio = "3:2", referenceFile = null, onProgress }) {
+export async function renderInBrowser({ prompt, duration, style, aspectRatio = "3:2", referenceFile = null, onProgress, signal }) {
   if (!("MediaRecorder" in window) || !HTMLCanvasElement.prototype.captureStream) {
     throw new Error("This browser doesn't support local video recording. Please use an updated Chrome or Edge browser.");
   }
@@ -312,7 +312,7 @@ export async function renderInBrowser({ prompt, duration, style, aspectRatio = "
     for (let frame = 0; frame < frames; frame++) {
       const t = frame / frames;
       const elapsed = frame / fps;
-      drawFrame(ctx, canvas.width, canvas.height, prompt, style, duration, t, elapsed, referenceImage);
+      drawFrame(ctx, canvas.width, canvas.height, prompt, style, duration, t, elapsed, referenceImage);\n      const plan = planStoryboard(prompt, duration, style);\n      const beat = plan.beats.find(item => t >= item.start && t < item.end) || plan.beats[2];\n      ctx.fillStyle = "#ffffffcc"; ctx.font = "bold 16px system-ui,sans-serif"; ctx.textAlign = "center";\n      ctx.fillText(beat.shot.toUpperCase(), canvas.width / 2, canvas.height * .91);
       onProgress?.(Math.round((frame / frames) * 65), referenceImage ? "Animating your uploaded image with camera motion…" : "Rendering animation at 24 FPS…");
       await new Promise(resolve => setTimeout(resolve, 1000 / fps));
     }
@@ -327,7 +327,7 @@ export async function renderInBrowser({ prompt, duration, style, aspectRatio = "
     stream.getTracks().forEach(track => track.stop());
   }
 
-  onProgress?.(68, "Converting the finished video to MP4…");
+  if (signal?.aborted) throw new DOMException("Render cancelled by user.", "AbortError");\n  onProgress?.(68, "Converting the finished video to MP4…");
   const ffmpeg = new FFmpeg();
   const base = "https://unpkg.com/@ffmpeg/core@0.12.6/dist/umd";
   let loaded = false;
