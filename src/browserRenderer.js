@@ -312,8 +312,8 @@ export async function renderInBrowser({ prompt, duration, style, aspectRatio = "
     });
 
     recorder.start(500);
-    const fps = 24;
-    const frames = Math.max(24, duration * fps);
+    const fps = renderSettings.fps;
+    const frames = renderSettings.frames;
     for (let frame = 0; frame < frames; frame++) {
       const t = frame / frames;
       const elapsed = frame / fps;
