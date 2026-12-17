@@ -71,17 +71,32 @@ export function normalizePromptIntent(prompt) {
   for (const [pattern, replacement] of multilingual) text = text.replace(pattern, replacement);
   return text.replace(/[^\p{L}\p{N}]+/gu, " ").replace(/\s+/g, " ").trim();
 }
-const matches = (text, entries) => entries.find(([, terms]) => terms.some(term => text.includes(term)))?.[0] || null;
+const hasPhrase = (text, phrase) => (" " + text + " ").includes(" " + phrase + " ");
+const matches = (text, entries) => entries.find(([, terms]) => terms.some(term => hasPhrase(text, normalizePromptIntent(term))))?.[0] || null;
+
+const subjectLexicon = [
+  ["dog", ["dog", "puppy", "કૂતરો", "કૂતરી", "कुत्ता", "कुत्ते"]],
+  ["man", ["man", "men", "person", "boy", "आदमी", "पुरुष", "माणूस", "માણસ", "પુરુષ"]],
+  ["woman", ["woman", "girl", "महिला", "औरत", "સ્ત્રી", "છોકરી"]],
+  ["cat", ["cat", "kitten", "बिल्ली", "બિલાડી"]],
+  ["mouse", ["mouse", "rat", "चूहा", "ઉંદર"]],
+  ["bird", ["bird", "पक्षी", "પક્ષી"]],
+  ["horse", ["horse", "घोड़ा", "ઘોડો"]],
+  ["car", ["car", "vehicle", "गाड़ी", "કાર", "ગાડી"]],
+  ["tree", ["tree", "trees", "पेड़", "ઝાડ", "વૃક્ષ"]],
+  ["waterfall", ["waterfall", "धोध", "ધોધ", "झरना"]]
+];
+const detectedSubjects = text => subjectLexicon.filter(([, terms]) => terms.some(term => hasPhrase(text, normalizePromptIntent(term)))).map(([name]) => name);
 const titleCase = text => text.replace(/\b[a-z]/g, c => c.toUpperCase());
 
 export function planStoryboard(prompt, duration = 6, style = "Cinematic") {
   const original = String(prompt || "").trim();
   const text = normalizePromptIntent(original);
-  const scene = matches(text, vocab.scenes) || "general";
+  const scene = (hasPhrase(text, "dog") && hasPhrase(text, "man")) ? "dogman" : matches(text, vocab.scenes) || "general";
   const action = matches(text, vocab.actions) || (/(animation|animated|video|make|create)/.test(text) ? "moving" : "still");
   const mood = matches(text, vocab.moods) || "cinematic";
   const camera = matches(text, vocab.cameras) || (scene === "waterfall" || scene === "forest" || scene === "mountain" ? "wide shot" : "tracking shot");
-  const subjects = vocab.scenes.filter(([, terms]) => terms.some(term => text.includes(term))).map(([name]) => name);
+  const subjects = detectedSubjects(text);
   const environment = scene === "waterfall" ? "lush forest, rocky cliff, waterfall pool and mist"
     : scene === "forest" ? "layered green woodland, leafy canopy and natural ground"
     : scene === "catmouse" ? "bright storybook outdoor chase setting"
@@ -114,10 +129,10 @@ export function planStoryboard(prompt, duration = 6, style = "Cinematic") {
     { start: .75, end: 1, shot: "Closing shot", direction: "Complete the action, settle the motion and finish on a clear visual moment." }
   ];
   return {
-    version: "local-storyboard-v1", originalPrompt: original, scene, subjects,
+    version: "local-storyboard-v2", originalPrompt: original, normalizedPrompt: text, scene, subjects,
     environment, action, actionPhrase, mood, camera, style, duration,
     visualKeywords: original.split(/[,.!?;]+/).map(s => s.trim()).filter(Boolean),
-    beats, confidence: scene === "general" ? "low" : "rule-based",
+    beats, confidence: scene === "general" || action === "moving" ? "low" : "rule-based",\n    interpretation: { subjects, action, environment, mood, camera, style, duration },
     title: titleCase(scene === "catmouse" ? "cat and mouse chase" : scene === "dogman" ? "man walking with dog" : scene === "general" ? "your story" : scene + " scene")
   };
 }
