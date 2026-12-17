@@ -134,7 +134,7 @@ export function planStoryboard(prompt, duration = 6, style = "Cinematic") {
   const original = String(prompt || "").trim(), text = normalizePromptIntent(original);
   const subjects = detectedSubjects(text);
   const readingIntent = /\b(reading|read|book)\b/.test(text) || /(વાંચ|पढ़)/.test(text);
-  const scene = readingIntent ? "reading" : matches(text, vocab.scenes) === "boxing" ? "boxing" : (subjects.includes("dog") && subjects.includes("man")) ? "dogman" : matches(text, vocab.scenes) || "general";
+  const scene = readingIntent ? "reading" : /\bdragon\b/.test(text) ? "dragon" : matches(text, vocab.scenes) === "boxing" ? "boxing" : (subjects.includes("dog") && subjects.includes("man")) ? "dogman" : matches(text, vocab.scenes) || "general";
   const detectedAction = matches(text, vocab.actions);
   // In a cat-and-mouse scene, "running" describes the chase rather than generic running.
   const action = scene === "catmouse" && ["running", "moving"].includes(detectedAction) ? "chasing"
