@@ -210,7 +210,8 @@ function drawPromptScene(ctx, width, height, t, plan, prompt, style, elapsed = 0
   if (p === "catmouse") { drawCatMouseScene(ctx,width,height,t,style,elapsed); return; }
   if (p === "dogman") { drawDogManScene(ctx,width,height,elapsed,plan.action); return; }
   if (p === "reading") { drawReadingScene(ctx,width,height,elapsed); return; }
-  if (p === "forest") { drawForestScene(ctx,width,height,t,style,elapsed); return; }\n  if (p === "dragon") { drawDragonScene(ctx,width,height,elapsed); return; }
+  if (p === "forest") { drawForestScene(ctx,width,height,t,style,elapsed); return; }
+  if (p === "dragon") { drawDragonScene(ctx,width,height,elapsed); return; }
   const palettesByScene = {
     space:["#030719","#182c62","#a9d9ff"], ocean:["#064c71","#13a3b7","#c5f6ff"],
     city:["#18223c","#465c7d","#ffd27b"], car:["#15243b","#3a506e","#f5ba57"],
@@ -313,7 +314,11 @@ export async function renderInBrowser({ prompt, duration, style, aspectRatio = "
     for (let frame = 0; frame < frames; frame++) {
       const t = frame / frames;
       const elapsed = frame / fps;
-      drawFrame(ctx, canvas.width, canvas.height, prompt, style, duration, t, elapsed, referenceImage);\n      const plan = planStoryboard(prompt, duration, style);\n      const beat = plan.beats.find(item => t >= item.start && t < item.end) || plan.beats[2];\n      ctx.fillStyle = "#ffffffcc"; ctx.font = "bold 16px system-ui,sans-serif"; ctx.textAlign = "center";\n      ctx.fillText(beat.shot.toUpperCase(), canvas.width / 2, canvas.height * .91);
+      drawFrame(ctx, canvas.width, canvas.height, prompt, style, duration, t, elapsed, referenceImage);
+      const plan = planStoryboard(prompt, duration, style);
+      const beat = plan.beats.find(item => t >= item.start && t < item.end) || plan.beats[2];
+      ctx.fillStyle = "#ffffffcc"; ctx.font = "bold 16px system-ui,sans-serif"; ctx.textAlign = "center";
+      ctx.fillText(beat.shot.toUpperCase(), canvas.width / 2, canvas.height * .91);
       onProgress?.(Math.round((frame / frames) * 65), referenceImage ? "Animating your uploaded image with camera motion…" : "Rendering animation at 24 FPS…");
       await new Promise(resolve => setTimeout(resolve, 1000 / fps));
     }
@@ -328,7 +333,8 @@ export async function renderInBrowser({ prompt, duration, style, aspectRatio = "
     stream.getTracks().forEach(track => track.stop());
   }
 
-  if (signal?.aborted) throw new DOMException("Render cancelled by user.", "AbortError");\n  onProgress?.(68, "Converting the finished video to MP4…");
+  if (signal?.aborted) throw new DOMException("Render cancelled by user.", "AbortError");
+  onProgress?.(68, "Converting the finished video to MP4…");
   const ffmpeg = new FFmpeg();
   const base = "https://unpkg.com/@ffmpeg/core@0.12.6/dist/umd";
   let loaded = false;
