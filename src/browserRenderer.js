@@ -162,12 +162,14 @@ export async function renderInBrowser({ prompt, duration, style, referenceFile =
     });
 
     recorder.start(500);
-    const frames = Math.max(24, duration * 12);
+    const fps = 24;
+    const frames = Math.max(24, duration * fps);
     for (let frame = 0; frame < frames; frame++) {
       const t = frame / frames;
-      drawFrame(ctx, canvas.width, canvas.height, prompt, style, duration, t);
-      onProgress?.(Math.round((frame / frames) * 65), "Rendering motion graphics locally in your browser…");
-      await new Promise(resolve => setTimeout(resolve, 1000 / 12));
+      const elapsed = frame / fps;
+      drawFrame(ctx, canvas.width, canvas.height, prompt, style, duration, t, elapsed, referenceImage);
+      onProgress?.(Math.round((frame / frames) * 65), referenceImage ? "Animating your uploaded image with camera motion…" : "Rendering animation at 24 FPS…");
+      await new Promise(resolve => setTimeout(resolve, 1000 / fps));
     }
     if (recorder.state !== "inactive") recorder.stop();
     webm = await finished;
