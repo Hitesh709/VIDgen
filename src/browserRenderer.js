@@ -26,7 +26,8 @@ function drawCatMouseScene(ctx, width, height, t, style, elapsed = 0) {
   ctx.fillStyle = "#83c86a"; ctx.fillRect(0, height * .68, width, height * .32);
   ctx.fillStyle = "#4f9b49"; ctx.beginPath(); ctx.ellipse(width*.5,height*.78,width*.62,height*.2,0,0,Math.PI*2); ctx.fill();
   // Little mouse scurries ahead, bobbing as it runs.
-  const chaseT = (elapsed % 5.5) / 5.5;\n  const mx = width * (.27 + .22 * chaseT), my = height * (.64 + .018 * Math.sin(elapsed * 9));
+  const chaseT = (elapsed % 5.5) / 5.5;
+  const mx = width * (.27 + .22 * chaseT), my = height * (.64 + .018 * Math.sin(elapsed * 9));
   ctx.save(); ctx.translate(mx,my); ctx.scale(.82, .82);
   ctx.strokeStyle="#c6a4a0"; ctx.lineWidth=5; ctx.beginPath(); ctx.moveTo(-18,8); ctx.quadraticCurveTo(-42,18,-48,2); ctx.stroke();
   ctx.fillStyle="#aeb7c4"; ctx.beginPath(); ctx.ellipse(0,0,21,14,0,0,Math.PI*2); ctx.fill();
