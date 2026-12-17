@@ -63,6 +63,9 @@ const multilingual = [
   [/कार|ગાડી|કાર|car/gi, " car "], [/फूल|ફૂલ|flower/gi, " flower "],
   [/उड़ना|ઉડવું|flying|fly/gi, " flying "], [/नाचना|નાચવું|dance|dancing/gi, " dancing "],
   [/पीछा करना|पीछा|પીછો કરવો|પીછો|chasing|chase/gi, " chasing "],
+  [/પુસ્તક|ચોપડી|કિતાબ|किताब|book|books/gi, " book "],
+  [/વાંચે|વાંચતો|વાંચતી|વાંચવું|વાંચતા|पढ़ना|पढ़ रहा|पढ़ रही|पढ़ते|पढ़ता|पढ़ती|reading|read/gi, " reading "],
+  [/છોકરો|છોકરું|लड़का|लड़के|boy/gi, " boy "],
   [/मुक्का|मुक्केबाज़ी|મુક્કો|મુક્કાબાજી|boxing|boxer|fight|fighting/gi, " boxing "]
 ];
 export function normalizePromptIntent(prompt) {
@@ -104,7 +107,7 @@ function buildActionForSubjects(subjects, action, fallback) {
 export function planStoryboard(prompt, duration = 6, style = "Cinematic") {
   const original = String(prompt || "").trim(), text = normalizePromptIntent(original);
   const subjects = detectedSubjects(text);
-  const readingIntent = /(reading|read book|reading book|book|પુસ્તક|ચોપડી|ચોપડી વાંચ|વાંચે|વાંચતો|વાંચતી|કિતાબ|किताब पढ़|पढ़ना|पढ़ रहा|पढ़ रही)/.test(text);
+  const readingIntent = /\\b(reading|read|book)\\b/.test(text) || /(વાંચ|पढ़)/.test(text);
   const scene = readingIntent ? "reading" : matches(text, vocab.scenes) === "boxing" ? "boxing" : (subjects.includes("dog") && subjects.includes("man")) ? "dogman" : matches(text, vocab.scenes) || "general";
   const detectedAction = matches(text, vocab.actions);
   // In a cat-and-mouse scene, "running" describes the chase rather than generic running.
