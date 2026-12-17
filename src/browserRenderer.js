@@ -6,6 +6,7 @@
 import { FFmpeg } from "@ffmpeg/ffmpeg";
 import { toBlobURL } from "@ffmpeg/util";
 import { planStoryboard } from "./promptPlanner.js";
+import { getCanvasDimensions } from "./renderDimensions.js";
 
 const palettes = [
   ["#07142d", "#315d91", "#f0ac67"],
@@ -242,10 +243,9 @@ export async function renderInBrowser({ prompt, duration, style, aspectRatio = "
   }
 
   const canvas = document.createElement("canvas");
-  const dimensionsByRatio = { "16:9": [640, 360], "9:16": [360, 640], "1:1": [480, 480], "3:2": [640, 426] };
-  const [renderWidth, renderHeight] = dimensionsByRatio[aspectRatio] || dimensionsByRatio["3:2"];
-  canvas.width = renderWidth;
-  canvas.height = renderHeight;
+  const { width, height } = getCanvasDimensions(aspectRatio);
+  canvas.width = width;
+  canvas.height = height;
   const ctx = canvas.getContext("2d", { alpha: false });
   if (!ctx) throw new Error("Could not create the video canvas in this browser.");
 
