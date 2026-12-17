@@ -331,7 +331,8 @@ export async function renderInBrowser({ prompt, duration, style, aspectRatio = "
     recorder.start(500);
     const fps = renderSettings.fps;
     const frames = renderSettings.frames;
-    const plannedStoryboard = planStoryboard(prompt, duration, style);\n    // Reuse prompt interpretation across every frame to cut repeated CPU work.
+    const plannedStoryboard = planStoryboard(prompt, duration, style);
+    // Reuse prompt interpretation across every frame to cut repeated CPU work.
     for (let frame = 0; frame < frames; frame++) {
       const t = frame / frames;
       const elapsed = frame / fps;
@@ -354,7 +355,8 @@ export async function renderInBrowser({ prompt, duration, style, aspectRatio = "
   } finally {
     stream.getTracks().forEach(track => track.stop());
     audioNodes.forEach(node => { try { node.stop?.(); node.disconnect?.(); } catch { /* already stopped */ } });
-    if (audioContext) { try { await audioContext.close(); } catch { /* audio context already closed */ } }\n    if (referenceImage) { try { referenceImage.close(); } catch { /* image bitmap already released */ } }
+    if (audioContext) { try { await audioContext.close(); } catch { /* audio context already closed */ } }
+    if (referenceImage) { try { referenceImage.close(); } catch { /* image bitmap already released */ } }
   }
 
   if (signal?.aborted) throw new DOMException("Render cancelled by user.", "AbortError");
