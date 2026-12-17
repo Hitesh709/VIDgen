@@ -70,7 +70,7 @@ export function normalizePromptIntent(prompt) {
 const hasPhrase = (text, phrase) => (" " + text + " ").includes(" " + phrase + " ");
 const matches = (text, entries) => entries.find(([, terms]) => terms.some(term => hasPhrase(text, normalizePromptIntent(term))))?.[0] || null;
 const subjectLexicon = [
-  ["dog", ["dog", "puppy", "કૂતરો", "કૂતરી", "कुत्ता", "कुत्ते"]],
+  ["dog", ["dog", "puppy", "કૂતરો", "કૂતરી", "કુતરો", "કુતરો", "કુતરા", "कुत्ता", "कुत्ते", "kutro", "kutra"]],
   ["man", ["man", "men", "person", "boy", "आदमी", "पुरुष", "माणूस", "માણસ"]],
   ["woman", ["woman", "girl", "महिला", "औरत", "સ્ત્રી", "છોકરી"]],
   ["cat", ["cat", "kitten", "बिल्ली", "બિલાડી"]], ["mouse", ["mouse", "rat", "चूहा", "ઉંદર"]],
