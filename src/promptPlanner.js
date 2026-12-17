@@ -56,14 +56,14 @@ const multilingual = [
   [/बनाओ|बनाना|બનાવો|બનાવ|બનાવી|create|make/gi, " make "],
   [/वीडियो|વિડિયો|video/gi, " video "], [/एनिमेशन|એનિમેશન|animation|animated/gi, " animation "],
   [/बिल्ली|બિલાડી|cat/gi, " cat "], [/चूहा|ઉંદર|mouse/gi, " mouse "],
-  [/दौड़ना|દોડવું|દોડતા|running|run/gi, " running "],
+  [/दौड़ना|दौड़ते|दौड़ता|દોડવું|દોડતા|દોડે|running|run/gi, " running "],
   [/खुश|મજેદાર|હાસ્ય|funny|cute|playful/gi, " playful "],
   [/पेड़|ઝાડ|વૃક્ષ|tree|trees/gi, " trees "], [/जंगल|વન|જંગલ|forest/gi, " forest "],
   [/पानी|પાણી|water/gi, " water "], [/समुद्र|દરિયો|સાગર|sea|ocean/gi, " ocean "],
   [/आसमान|આકાશ|sky/gi, " sky "], [/पहाड़|પર્વત|ડુંગર|mountain/gi, " mountain "],
   [/कार|ગાડી|કાર|car/gi, " car "], [/फूल|ફૂલ|flower/gi, " flower "],
   [/उड़ना|ઉડવું|flying|fly/gi, " flying "], [/नाचना|નાચવું|dance|dancing/gi, " dancing "],
-  [/पीछा करना|પીછો કરવો|chasing|chase/gi, " chasing "]
+  [/पीछा करना|पीछा|પીછો કરવો|પીછો|chasing|chase/gi, " chasing "]
 ];
 export function normalizePromptIntent(prompt) {
   let text = String(prompt || "").toLowerCase();
