@@ -57,7 +57,7 @@ function App() {
       setOutputType(blob.type === "video/mp4" ? "mp4" : "webm");
       setVideoUrl(url);
       setStatus("done");
-      setMessage(blob.type === "video/mp4" ? "Your MP4 is ready. It was rendered locally in this browser; no external render server was used." : "MP4 conversion failed on this browser, but your video was saved as WebM instead. You can still play or download it.");
+      setMessage(mode === "Image to video" ? "Your image animation is ready. VIDgen preserved your uploaded image and added cinematic pan and zoom motion." : blob.type === "video/mp4" ? "Your MP4 is ready. It was rendered locally in this browser; no external render server was used." : "MP4 conversion failed on this browser, but your video was saved as WebM instead. You can still play or download it.");
     } catch (error) {
       setStatus("error");
       setMessage(error.message || "VIDgen browser render failed.");
