@@ -104,8 +104,58 @@ function drawDogManScene(ctx, width, height, elapsed = 0, action = "walking") {
   ctx.fillStyle="#18354b";ctx.font="bold 25px system-ui,sans-serif";ctx.textAlign="center";ctx.fillText(`A MAN AND DOG — ${action.toUpperCase()}`,width/2,height*.1);
 }
 
+
+function drawBoxingScene(ctx, width, height, elapsed = 0) {
+  // Stylized two-boxer scene with a ring, animated guard, punches, dodges and footwork.
+  const sky = ctx.createLinearGradient(0, 0, 0, height);
+  sky.addColorStop(0, "#11172b"); sky.addColorStop(1, "#39445c");
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, width, height);
+  // Arena crowd silhouettes and overhead lights
+  for (let i = 0; i < 42; i++) {
+    const x = (i * 41) % width, y = height * (.25 + (i % 5) * .045);
+    ctx.fillStyle = i % 3 ? "#202a40" : "#68728a";
+    ctx.beginPath(); ctx.arc(x, y, 7 + (i % 3), 0, Math.PI * 2); ctx.fill();
+  }
+  for (const x of [width * .22, width * .78]) {
+    ctx.fillStyle = "#fff4c2"; ctx.beginPath(); ctx.arc(x, height * .1, 18, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#fff4c222"; ctx.beginPath(); ctx.arc(x, height * .1, 42, 0, Math.PI * 2); ctx.fill();
+  }
+  // Ring canvas and ropes
+  ctx.fillStyle = "#315c88"; ctx.fillRect(width * .08, height * .48, width * .84, height * .4);
+  ctx.strokeStyle = "#f4f4f7"; ctx.lineWidth = 5;
+  for (const y of [.53, .65, .77]) { ctx.beginPath(); ctx.moveTo(width * .06, height * y); ctx.lineTo(width * .94, height * y); ctx.stroke(); }
+  ctx.fillStyle = "#d4dbe7"; ctx.fillRect(width * .08, height * .48, width * .84, 8);
+  const beat = Math.sin(elapsed * 5), jab = Math.max(0, Math.sin(elapsed * 3.2));
+  function boxer(x, ground, facing, color, glove, phase) {
+    ctx.save(); ctx.translate(x + Math.sin(elapsed * 2 + phase) * 5, ground + Math.abs(beat) * 3); ctx.scale(facing, 1);
+    // legs, footwork
+    ctx.strokeStyle = "#202638"; ctx.lineWidth = 15; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(-9, -42); ctx.lineTo(-17 + Math.sin(elapsed * 7 + phase) * 12, 0);
+    ctx.moveTo(10, -42); ctx.lineTo(20 - Math.sin(elapsed * 7 + phase) * 12, 0); ctx.stroke();
+    // shorts and torso
+    ctx.fillStyle = color; ctx.fillRect(-24, -65, 48, 28);
+    ctx.fillStyle = color; ctx.beginPath(); ctx.roundRect(-22, -119, 44, 57, 12); ctx.fill();
+    // head and hair
+    ctx.fillStyle = "#b98260"; ctx.beginPath(); ctx.arc(0, -139, 19, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#302a27"; ctx.beginPath(); ctx.arc(0, -148, 18, Math.PI, Math.PI * 2); ctx.fill();
+    // guard arms with animated forward punch
+    const reach = jab * 27;
+    ctx.strokeStyle = "#b98260"; ctx.lineWidth = 12;
+    ctx.beginPath(); ctx.moveTo(-16, -108); ctx.lineTo(-31, -83); ctx.moveTo(16, -108); ctx.lineTo(29 + reach, -94 - jab * 8); ctx.stroke();
+    ctx.fillStyle = glove; ctx.beginPath(); ctx.arc(-32, -83, 13, 0, Math.PI * 2); ctx.arc(31 + reach, -94 - jab * 8, 14, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+  boxer(width * .34, height * .83, 1, "#d64c56", "#f0c0c6", 0);
+  boxer(width * .66, height * .83, -1, "#316fc1", "#c3d9ff", 2);
+  ctx.fillStyle = "#ffffff"; ctx.textAlign = "center"; ctx.font = "bold 25px system-ui,sans-serif";
+  ctx.fillText("BOXING MATCH", width / 2, height * .18);
+  ctx.font = "15px system-ui,sans-serif"; ctx.fillStyle = "#e4e9f5";
+  ctx.fillText("Two fighters • guard • punch • dodge", width / 2, height * .23);
+}
+
 function drawPromptScene(ctx, width, height, t, plan, prompt, style, elapsed = 0) {
   const p = plan.scene;
+  if (p === "boxing") { drawBoxingScene(ctx,width,height,elapsed); return; }
   if (p === "waterfall") { drawWaterfallScene(ctx,width,height,t,style,elapsed); return; }
   if (p === "catmouse") { drawCatMouseScene(ctx,width,height,t,style,elapsed); return; }
   if (p === "dogman") { drawDogManScene(ctx,width,height,elapsed,plan.action); return; }
