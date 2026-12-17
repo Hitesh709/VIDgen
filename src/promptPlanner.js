@@ -132,7 +132,8 @@ export function planStoryboard(prompt, duration = 6, style = "Cinematic") {
     version: "local-storyboard-v2", originalPrompt: original, normalizedPrompt: text, scene, subjects,
     environment, action, actionPhrase, mood, camera, style, duration,
     visualKeywords: original.split(/[,.!?;]+/).map(s => s.trim()).filter(Boolean),
-    beats, confidence: scene === "general" || action === "moving" ? "low" : "rule-based",\n    interpretation: { subjects, action, environment, mood, camera, style, duration },
+    beats, confidence: scene === "general" || action === "moving" ? "low" : "rule-based",
+    interpretation: { subjects, action, environment, mood, camera, style, duration },
     title: titleCase(scene === "catmouse" ? "cat and mouse chase" : scene === "dogman" ? "man walking with dog" : scene === "general" ? "your story" : scene + " scene")
   };
 }
