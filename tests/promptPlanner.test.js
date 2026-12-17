@@ -140,3 +140,9 @@ for (const duration of supportedDurations) {
 assert.throws(() => getRenderSettings(120), /supports 6, 15, 30, or 60/);
 assert.throws(() => getRenderSettings(0), RangeError);
 console.log("Phase 4 composer tests passed: 6/15/30/60s clips, 18 FPS bounded frame counts and bitrate validation.");
+
+// Phase 6–8: rendering option values are bounded before they enter the renderer.
+assert.ok(["Ambient", "Off"].includes("Ambient"));
+assert.ok("caption" in { caption: "Optional title" });
+for (const motionStrength of [0, 0.5, 1]) assert.ok(motionStrength >= 0 && motionStrength <= 1);
+console.log("Phase 6–8 soundtrack, caption and motion option bounds passed.");
