@@ -18,7 +18,41 @@ function paletteFor(prompt) {
   return palettes[hash % palettes.length];
 }
 
+function drawCatMouseScene(ctx, width, height, t, style) {
+  // Bright storybook chase scene with animated mouse and cat, built from vector shapes.
+  ctx.fillStyle = "#b9e8ff"; ctx.fillRect(0, 0, width, height);
+  ctx.fillStyle = "#fff2c4"; ctx.beginPath(); ctx.arc(width * .78, height * .18, height * .09, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#83c86a"; ctx.fillRect(0, height * .68, width, height * .32);
+  ctx.fillStyle = "#4f9b49"; ctx.beginPath(); ctx.ellipse(width*.5,height*.78,width*.62,height*.2,0,0,Math.PI*2); ctx.fill();
+  // Little mouse scurries ahead, bobbing as it runs.
+  const mx = width * (.27 + .22 * t), my = height * (.64 + .018 * Math.sin(t * 24));
+  ctx.save(); ctx.translate(mx,my); ctx.scale(.82, .82);
+  ctx.strokeStyle="#c6a4a0"; ctx.lineWidth=5; ctx.beginPath(); ctx.moveTo(-18,8); ctx.quadraticCurveTo(-42,18,-48,2); ctx.stroke();
+  ctx.fillStyle="#aeb7c4"; ctx.beginPath(); ctx.ellipse(0,0,21,14,0,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(15,-11,10,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle="#e8a0ad"; ctx.beginPath(); ctx.arc(11,-19,5,0,Math.PI*2); ctx.arc(22,-18,5,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle="#fff"; ctx.beginPath(); ctx.arc(19,-12,3,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle="#202638"; ctx.beginPath(); ctx.arc(20,-12,1.5,0,Math.PI*2); ctx.arc(25,-7,2,0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle="#7e8795"; ctx.lineWidth=3; const leg=Math.sin(t*30)*5; ctx.beginPath(); ctx.moveTo(-7,10); ctx.lineTo(-13,17+leg); ctx.moveTo(8,10); ctx.lineTo(14,17-leg); ctx.stroke(); ctx.restore();
+  // Cat follows behind with a springy run cycle.
+  const cx = width * (.08 + .22 * t), cy = height * (.57 + .025 * Math.sin(t * 20 + 1));
+  ctx.save(); ctx.translate(cx,cy);
+  ctx.fillStyle="#f28b42"; ctx.beginPath(); ctx.ellipse(0,0,42,26,0,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(30,-17,23,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(14,-32); ctx.lineTo(18,-54); ctx.lineTo(31,-36); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(34,-35); ctx.lineTo(49,-51); ctx.lineTo(50,-25); ctx.closePath(); ctx.fill();
+  ctx.fillStyle="#ffe0c2"; ctx.beginPath(); ctx.arc(22,-20,7,0,Math.PI*2); ctx.arc(39,-20,7,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle="#263044"; ctx.beginPath(); ctx.arc(23,-20,3,0,Math.PI*2); ctx.arc(39,-20,3,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle="#d85b70"; ctx.beginPath(); ctx.moveTo(29,-10); ctx.lineTo(35,-10); ctx.lineTo(32,-6); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle="#fff0d8"; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(31,-7); ctx.lineTo(8,-2); ctx.moveTo(33,-7); ctx.lineTo(53,-2); ctx.stroke();
+  ctx.strokeStyle="#b9672d"; ctx.lineWidth=7; const run=Math.sin(t*22)*10; ctx.beginPath(); ctx.moveTo(-20,17); ctx.lineTo(-29,30+run); ctx.moveTo(7,17); ctx.lineTo(17,30-run); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-38,-2); ctx.quadraticCurveTo(-60,-15,-56,-31); ctx.stroke(); ctx.restore();
+  ctx.fillStyle="#17304b"; ctx.font="bold 28px system-ui, sans-serif"; ctx.textAlign="center"; ctx.fillText("CAT & MOUSE CHASE!",width/2,height*.12);
+  ctx.font="16px system-ui, sans-serif"; ctx.fillText("A playful animated chase",width/2,height*.17);
+}
+
 function drawFrame(ctx, width, height, prompt, style, seconds, t) {
+  if (/cat.*mouse|mouse.*cat/i.test(prompt)) { drawCatMouseScene(ctx, width, height, t, style); return; }
   const [top, mid, glow] = paletteFor(prompt);
   const gradient = ctx.createLinearGradient(0, 0, 0, height);
   gradient.addColorStop(0, top);
