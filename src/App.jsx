@@ -82,6 +82,11 @@ function App() {
       setMessage("Please choose a still image (PNG, JPG, or WEBP) for image-to-video.");
       return;
     }
+    if (selected.size > 20 * 1024 * 1024) {
+      setMessage("Reference images must be 20 MB or smaller to protect browser memory.");
+      event.target.value = "";
+      return;
+    }
     setFile(selected);
     setStatus("idle");
     setMessage(selected.name + " added as a visual reference.");
