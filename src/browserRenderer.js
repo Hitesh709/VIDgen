@@ -347,6 +347,7 @@ export async function renderInBrowser({ prompt, duration, style, aspectRatio = "
       wasmURL: await toBlobURL(`${base}/ffmpeg-core.wasm`, "application/wasm"),
     });
     loaded = true;
+    if (signal?.aborted) throw new DOMException("Render cancelled by user.", "AbortError");
     await ffmpeg.writeFile("input.webm", new Uint8Array(await webm.arrayBuffer()));
     const exitCode = await ffmpeg.exec(["-i", "input.webm", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "26", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "output.mp4"]);
     if (exitCode !== 0) throw new Error("MP4 conversion failed. Please try a shorter clip.");
@@ -354,6 +355,7 @@ export async function renderInBrowser({ prompt, duration, style, aspectRatio = "
     onProgress?.(100, "MP4 is ready to download.");
     return new Blob([data], { type: "video/mp4" });
   } catch (error) {
+    if (signal?.aborted) throw new DOMException("Render cancelled by user.", "AbortError");
     // MP4 conversion can fail on mobile due to network restrictions or memory limits.
     // Preserve the completed recording and return WebM rather than losing the video.
     onProgress?.(100, "MP4 conversion unavailable — preparing your WebM download…");
