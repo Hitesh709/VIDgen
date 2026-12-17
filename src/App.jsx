@@ -18,6 +18,9 @@ function App() {
   const [duration, setDuration] = useState("6 seconds");
   const [ratio, setRatio] = useState("3:2");
   const [style, setStyle] = useState("Cinematic");
+  const [soundtrack, setSoundtrack] = useState("Ambient");
+  const [caption, setCaption] = useState("");
+  const [motion, setMotion] = useState(50);
   const [mode, setMode] = useState("Text to video");
   const [status, setStatus] = useState("idle");
   const [progress, setProgress] = useState(0);
@@ -57,6 +60,9 @@ function App() {
         duration: Number.parseInt(duration, 10),
         style,
         aspectRatio: ratio,
+        soundtrack,
+        caption: caption.trim(),
+        motionStrength: motion / 100,
         referenceFile: mode === "Image to video" ? file : null,
         signal: renderController.signal,
         onProgress: (value, text) => { setProgress(value); setMessage(text); },
@@ -138,9 +144,13 @@ function App() {
                 <label><span><Clock3 size={14}/> DURATION</span><div className="select-wrap"><select value={duration} onChange={(e) => setDuration(e.target.value)}><option>6 seconds</option><option>15 seconds</option><option>30 seconds</option><option>60 seconds</option></select><ChevronDown size={14}/></div></label>
                 <label><span><Clapperboard size={14}/> VISUAL STYLE</span><div className="select-wrap"><select value={style} onChange={(e) => setStyle(e.target.value)}><option>Cinematic</option><option>Photorealistic</option><option>Anime</option><option>3D animation</option><option>Documentary</option><option>Vintage film</option></select><ChevronDown size={14}/></div></label>
                 <label className="ratio-field"><span><Film size={14}/> ASPECT RATIO</span><div className="select-wrap"><select value={ratio} onChange={(e) => setRatio(e.target.value)} aria-label="Video aspect ratio"><option>16:9</option><option>9:16</option><option>1:1</option><option>3:2</option></select><ChevronDown size={14}/></div></label>
+                <label><span><AudioLines size={14}/> SOUNDTRACK</span><div className="select-wrap"><select value={soundtrack} onChange={(e) => setSoundtrack(e.target.value)}><option>Ambient</option><option>Off</option></select><ChevronDown size={14}/></div></label>
               </div>
+              <label className="field-label settings-title" htmlFor="caption">EDITING — OPTIONAL CAPTION <span>Overlay a short title on your clip.</span></label>
+              <input id="caption" className="caption-input" value={caption} onChange={(e) => setCaption(e.target.value.slice(0, 80))} maxLength={80} placeholder="Add a title or caption (up to 80 characters)" />
+              <label className="motion-control"><span>CAMERA MOTION <strong>{motion}%</strong></span><input type="range" min="0" max="100" step="10" value={motion} onChange={(e) => setMotion(Number(e.target.value))} /><small>Lower = subtle movement · Higher = stronger cinematic push</small></label>
               <button className="generate-button" onClick={generate}><Sparkles size={17}/> {isGenerating ? `Cancel render · ${progress}%` : "Generate video"} <span>{isGenerating ? <X size={16}/> : "↗"}</span></button>
-              <div className="fine-print">Local CPU-friendly browser render · 18 FPS · up to 60 seconds · MP4 or WebM fallback. Procedural animation, not photorealistic diffusion video.</div>
+              <div className="fine-print">Local browser render · optional synthesized ambient audio · caption & camera controls · MP4/WebM fallback. Procedural motion graphics, not diffusion footage.</div>
               {message && <div className={`notice ${status === "demo" ? "notice-info" : ""}`}><span>{status === "demo" ? <Check size={15}/> : <AudioLines size={15}/>}</span><p>{message}</p><button onClick={() => setMessage("")} aria-label="Dismiss"><X size={14}/></button></div>}
             </div>
 
