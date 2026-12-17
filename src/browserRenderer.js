@@ -153,12 +153,30 @@ function drawBoxingScene(ctx, width, height, elapsed = 0) {
   ctx.fillText("Two fighters • guard • punch • dodge", width / 2, height * .23);
 }
 
+function drawReadingScene(ctx, width, height, elapsed = 0) {
+  // Dedicated book-reading scene: seated child, open book, desk and warm room light.
+  const bg=ctx.createLinearGradient(0,0,0,height); bg.addColorStop(0,"#f2d9ae"); bg.addColorStop(1,"#8b9b9d"); ctx.fillStyle=bg; ctx.fillRect(0,0,width,height);
+  ctx.fillStyle="#f9e7c5";ctx.fillRect(width*.67,height*.12,width*.2,height*.34);
+  ctx.fillStyle="#d5a56e";ctx.fillRect(width*.1,height*.62,width*.8,height*.08);
+  ctx.fillStyle="#6c4938";ctx.fillRect(width*.27,height*.7,width*.06,height*.2);ctx.fillRect(width*.67,height*.7,width*.06,height*.2);
+  // seated reader body and head
+  ctx.fillStyle="#315f9a";ctx.beginPath();ctx.roundRect(width*.39,height*.39,width*.22,height*.26,18);ctx.fill();
+  ctx.fillStyle="#d9a27e";ctx.beginPath();ctx.arc(width*.5,height*.32,28,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#49352a";ctx.beginPath();ctx.arc(width*.5,height*.29,28,Math.PI,Math.PI*2);ctx.fill();
+  // arms reach toward open book
+  ctx.strokeStyle="#d9a27e";ctx.lineWidth=14;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(width*.41,height*.47);ctx.lineTo(width*.45,height*.58);ctx.moveTo(width*.59,height*.47);ctx.lineTo(width*.55,height*.58);ctx.stroke();
+  ctx.fillStyle="#f5f0df";ctx.beginPath();ctx.moveTo(width*.43,height*.57);ctx.lineTo(width*.5,height*.54);ctx.lineTo(width*.57,height*.57);ctx.lineTo(width*.57,height*.65);ctx.lineTo(width*.5,height*.62);ctx.lineTo(width*.43,height*.65);ctx.closePath();ctx.fill();
+  ctx.strokeStyle="#b7a98b";ctx.lineWidth=1;for(let i=0;i<4;i++){ctx.beginPath();ctx.moveTo(width*.445,height*(.585+i*.014));ctx.lineTo(width*.49,height*(.585+i*.014));ctx.moveTo(width*.51,height*(.585+i*.014));ctx.lineTo(width*.555,height*(.585+i*.014));ctx.stroke();}
+  ctx.fillStyle="#493c31";ctx.font="bold 24px system-ui,sans-serif";ctx.textAlign="center";ctx.fillText("A BOY READING A BOOK",width/2,height*.1);
+  ctx.fillStyle="#f7e8c8";ctx.font="15px system-ui,sans-serif";ctx.fillText("Quiet study time",width/2,height*.15);
+}
+
 function drawPromptScene(ctx, width, height, t, plan, prompt, style, elapsed = 0) {
   const p = plan.scene;
   if (p === "boxing") { drawBoxingScene(ctx,width,height,elapsed); return; }
   if (p === "waterfall") { drawWaterfallScene(ctx,width,height,t,style,elapsed); return; }
   if (p === "catmouse") { drawCatMouseScene(ctx,width,height,t,style,elapsed); return; }
-  if (p === "dogman") { drawDogManScene(ctx,width,height,elapsed,plan.action); return; }
+  if (p === "dogman") { drawDogManScene(ctx,width,height,elapsed,plan.action); return; }\n  if (p === "reading") { drawReadingScene(ctx,width,height,elapsed); return; }
   const palettesByScene = {
     space:["#030719","#182c62","#a9d9ff"], ocean:["#064c71","#13a3b7","#c5f6ff"],
     city:["#18223c","#465c7d","#ffd27b"], car:["#15243b","#3a506e","#f5ba57"],
