@@ -172,13 +172,44 @@ function drawReadingScene(ctx, width, height, elapsed = 0) {
   ctx.fillStyle="#f7e8c8";ctx.font="15px system-ui,sans-serif";ctx.fillText("Quiet study time",width/2,height*.15);
 }
 
+
+function drawForestScene(ctx, width, height, t, style, elapsed = 0) {
+  const sky = ctx.createLinearGradient(0,0,0,height); sky.addColorStop(0,"#9bd6ed"); sky.addColorStop(1,"#d4e8b0"); ctx.fillStyle=sky; ctx.fillRect(0,0,width,height);
+  // Three depth layers of woodland with parallax drift and sunbeams.
+  for (let layer=0; layer<3; layer++) {
+    const base=height*(.42+layer*.13), scale=1+layer*.35, drift=elapsed*(layer+1)*4;
+    for (let i=0;i<13;i++) {
+      const x=((i*width/11+drift)% (width+100))-50, y=base+(i%3)*height*.035;
+      ctx.fillStyle=["#39794d","#28613f","#174b35"][layer];
+      ctx.fillRect(x-8*scale,y,16*scale,height*(.58-layer*.1));
+      for(let k=0;k<5;k++){ctx.beginPath();ctx.ellipse(x+(k%2?1:-1)*18*scale,y-12*scale-k*15*scale,27*scale,22*scale,0,0,Math.PI*2);ctx.fill();}
+    }
+  }
+  ctx.fillStyle="#6b9e53";ctx.fillRect(0,height*.78,width,height*.22);
+  for(let i=0;i<20;i++){const x=(i*67+elapsed*9)%width,y=height*(.3+(i%7)*.07);ctx.fillStyle=i%2?"#d9ef9a88":"#fff3b988";ctx.beginPath();ctx.ellipse(x,y,3,9,elapsed*.2+i,0,Math.PI*2);ctx.fill();}
+  ctx.fillStyle="#f1ffe1";ctx.font="bold 24px system-ui,sans-serif";ctx.textAlign="center";ctx.fillText("DEEP GREEN FOREST",width/2,height*.09);
+}
+function drawDragonScene(ctx,width,height,elapsed=0) {
+  const sky=ctx.createLinearGradient(0,0,0,height);sky.addColorStop(0,"#24113c");sky.addColorStop(1,"#8d4269");ctx.fillStyle=sky;ctx.fillRect(0,0,width,height);
+  ctx.fillStyle="#352345";ctx.beginPath();ctx.moveTo(0,height*.8);ctx.lineTo(width*.22,height*.42);ctx.lineTo(width*.42,height*.76);ctx.lineTo(width*.65,height*.32);ctx.lineTo(width,height*.78);ctx.lineTo(width,height);ctx.lineTo(0,height);ctx.fill();
+  const bob=Math.sin(elapsed*1.6)*height*.025,x=width*.52,y=height*.47+bob;
+  ctx.save();ctx.translate(x,y);ctx.fillStyle="#2b152e";ctx.beginPath();ctx.ellipse(0,0,width*.16,height*.1,-.12,0,Math.PI*2);ctx.fill();
+  // Broad wings pulse slowly; tail and neck create a readable dragon silhouette.
+  const flap=Math.sin(elapsed*2.3)*.16;
+  ctx.beginPath();ctx.moveTo(-width*.04,-height*.03);ctx.quadraticCurveTo(-width*.2,-height*(.28+flap),-width*.25,-height*.12);ctx.lineTo(-width*.12,height*.04);ctx.closePath();ctx.fill();
+  ctx.beginPath();ctx.moveTo(width*.04,-height*.03);ctx.quadraticCurveTo(width*.2,-height*(.28-flap),width*.25,-height*.12);ctx.lineTo(width*.12,height*.04);ctx.closePath();ctx.fill();
+  ctx.strokeStyle="#2b152e";ctx.lineWidth=width*.025;ctx.beginPath();ctx.moveTo(-width*.1,height*.03);ctx.quadraticCurveTo(-width*.24,height*.14,-width*.3,height*.08);ctx.moveTo(width*.1,-height*.02);ctx.lineTo(width*.18,-height*.12);ctx.stroke();
+  ctx.fillStyle="#ffbf62";ctx.beginPath();ctx.arc(width*.17,-height*.09,4,0,Math.PI*2);ctx.fill();ctx.restore();
+  ctx.fillStyle="#ffe2f3";ctx.font="bold 25px system-ui,sans-serif";ctx.textAlign="center";ctx.fillText("FANTASY DRAGON",width/2,height*.1);
+}
+
 function drawPromptScene(ctx, width, height, t, plan, prompt, style, elapsed = 0) {
   const p = plan.scene;
   if (p === "boxing") { drawBoxingScene(ctx,width,height,elapsed); return; }
   if (p === "waterfall") { drawWaterfallScene(ctx,width,height,t,style,elapsed); return; }
   if (p === "catmouse") { drawCatMouseScene(ctx,width,height,t,style,elapsed); return; }
   if (p === "dogman") { drawDogManScene(ctx,width,height,elapsed,plan.action); return; }
-  if (p === "reading") { drawReadingScene(ctx,width,height,elapsed); return; }
+  if (p === "reading") { drawReadingScene(ctx,width,height,elapsed); return; }\n  if (p === "forest") { drawForestScene(ctx,width,height,t,style,elapsed); return; }\n  if (p === "dragon") { drawDragonScene(ctx,width,height,elapsed); return; }
   const palettesByScene = {
     space:["#030719","#182c62","#a9d9ff"], ocean:["#064c71","#13a3b7","#c5f6ff"],
     city:["#18223c","#465c7d","#ffd27b"], car:["#15243b","#3a506e","#f5ba57"],
