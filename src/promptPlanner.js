@@ -174,9 +174,9 @@ export function planStoryboard(prompt, duration = 6, style = "Cinematic") {
     : buildActionForSubjects(subjects, action, "main elements move with gentle cinematic motion");
   const visualCues = inferVisualCues(text, original, scene, style);
   const beats = [
-    { start: 0, end: .25, shot: "Establishing shot", direction: `Reveal ${environment}; set the mood and introduce ${scene}.`, motion: { camera, ambient: true } },
-    { start: .25, end: .75, shot: "Main action", direction: `${actionPhrase}; emphasize ${camera} and clear subject movement.`, motion: { subjects, action, loop: true, gait: action === "walking" || action === "running" ? "alternating-cycle" : "continuous", camera } },
-    { start: .75, end: 1, shot: "Closing shot", direction: "Complete the action, settle the motion and finish on a clear visual moment.", motion: { camera, action: "settle", subjects } }
+    { start: 0, end: .25, shot: "Establishing shot", direction: `Reveal ${environment}; set the mood and introduce ${scene}.`, motion: { camera, ambient: true, parallax: "slow", zoom: "establish" } },
+    { start: .25, end: .75, shot: "Main action", direction: `${actionPhrase}; emphasize ${camera} and clear subject movement.`, motion: { subjects, action, loop: true, gait: action === "walking" || action === "running" ? "alternating-cycle" : "continuous", camera, intensity: "medium", direction: "forward" } },
+    { start: .75, end: 1, shot: "Closing shot", direction: "Complete the action, settle the motion and finish on a clear visual moment.", motion: { camera, action: "settle", subjects, transition: "soft-hold", zoom: "ease-out" } }
   ];
   return {
     version: "local-storyboard-v3", originalPrompt: original, normalizedPrompt: text, scene, subjects,
