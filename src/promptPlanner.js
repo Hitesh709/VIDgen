@@ -106,7 +106,7 @@ export function planStoryboard(prompt, duration = 6, style = "Cinematic") {
   // In a cat-and-mouse scene, "running" describes the chase rather than generic running.
   const action = scene === "catmouse" && ["running", "moving"].includes(detectedAction) ? "chasing"
     : detectedAction || (/(animation|animated|video|make|create)/.test(text) ? "moving" : "still");
-  const mood = matches(text, vocab.moods) || "cinematic";
+  // Animal chase prompts default to a playful tone unless the user explicitly asks for another mood.\n  const mood = matches(text, vocab.moods) || (scene === "catmouse" ? "playful" : "cinematic");
   const camera = matches(text, vocab.cameras) || (["waterfall","forest","mountain"].includes(scene) ? "wide shot" : "tracking shot");
   const environment = scene === "waterfall" ? "lush forest, rocky cliff, waterfall pool and mist"
     : scene === "forest" ? "layered green woodland, leafy canopy and natural ground"
