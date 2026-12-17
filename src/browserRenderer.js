@@ -146,8 +146,14 @@ export async function renderInBrowser({ prompt, duration, style, onProgress }) {
     onProgress?.(100, "MP4 is ready to download.");
     return new Blob([data], { type: "video/mp4" });
   } catch (error) {
-    const detail = error?.message || "Unknown conversion error.";
-    throw new Error(`Could not convert the browser recording to MP4. Check your connection and try a shorter clip. ${detail}`);
+    // MP4 conversion can fail on mobile due to network restrictions or memory limits.
+    // Preserve the completed recording and return WebM rather than losing the video.
+    onProgress?.(100, "MP4 conversion unavailable — preparing your WebM download…");
+    if (!(webm instanceof Blob) || webm.size === 0) {
+      const detail = error?.message || "Unknown conversion error.";
+      throw new Error(`MP4 conversion failed and no browser recording is available. ${detail}`);
+    }
+    return new Blob([webm], { type: "video/webm" });
   } finally {
     if (loaded) {
       try { await ffmpeg.deleteFile("input.webm"); } catch { /* temporary file cleanup */ }
