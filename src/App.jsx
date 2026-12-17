@@ -29,11 +29,13 @@ function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [storyboardRefresh, setStoryboardRefresh] = useState(0);
   const fileRef = useRef(null);
+  const renderAbortRef = useRef(null);
 
   const promptCount = useMemo(() => prompt.trim().length, [prompt]);
   const storyboard = useMemo(() => prompt.trim() ? planStoryboard(prompt, Number.parseInt(duration, 10), style) : null, [prompt, duration, style, storyboardRefresh]);
 
   async function generate() {
+    if (isGenerating) { renderAbortRef.current?.abort(); setMessage('Cancelling render…'); return; }
     if (!prompt.trim()) {
       setMessage("Describe the video you want to create first.");
       return;
@@ -42,6 +44,8 @@ function App() {
       setMessage("Upload a reference image first, then describe the motion you want.");
       return;
     }
+    const renderController = new AbortController();
+    renderAbortRef.current = renderController;
     setIsGenerating(true);
     setVideoUrl("");
     setProgress(0);
@@ -54,6 +58,7 @@ function App() {
         style,
         aspectRatio: ratio,
         referenceFile: mode === "Image to video" ? file : null,
+        signal: renderController.signal,
         onProgress: (value, text) => { setProgress(value); setMessage(text); },
       });
       const url = URL.createObjectURL(blob);
@@ -62,9 +67,10 @@ function App() {
       setStatus("done");
       setMessage(mode === "Image to video" ? "Your image animation is ready. VIDgen preserved your uploaded image and added cinematic pan and zoom motion." : blob.type === "video/mp4" ? "Your MP4 is ready. It was rendered locally in this browser; no external render server was used." : "MP4 conversion failed on this browser, but your video was saved as WebM instead. You can still play or download it.");
     } catch (error) {
-      setStatus("error");
-      setMessage(error.message || "VIDgen browser render failed.");
+      if (error.name === "AbortError") { setStatus("idle"); setMessage("Render cancelled. You can adjust the prompt and start again."); }
+      else { setStatus("error"); setMessage(error.message || "VIDgen browser render failed."); }
     } finally {
+      renderAbortRef.current = null;
       setIsGenerating(false);
     }
   }
