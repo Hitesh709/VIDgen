@@ -251,7 +251,7 @@ function drawPromptScene(ctx, width, height, t, plan, prompt, style, elapsed = 0
   ctx.fillStyle="#ffffffbb";ctx.font="14px system-ui,sans-serif";ctx.fillText(beat.shot.toUpperCase()+" · "+plan.action.toUpperCase(),width/2,height*.94);
 }
 
-function drawFrame(ctx, width, height, prompt, style, seconds, t, elapsed = 0, referenceImage = null, motionStrength = 0.5) {
+function drawFrame(ctx, width, height, prompt, style, seconds, t, elapsed = 0, referenceImage = null, motionStrength = 0.5, plannedStoryboard = null) {
   if (referenceImage) {
     const zoom = 1.02 + 0.12 * t * motionStrength;
     const panX = Math.sin(elapsed * 0.25) * width * 0.025 * motionStrength;
@@ -268,7 +268,7 @@ function drawFrame(ctx, width, height, prompt, style, seconds, t, elapsed = 0, r
     }
     return;
   }
-  const promptPlan = planStoryboard(prompt, seconds, style);
+  const promptPlan = plannedStoryboard || planStoryboard(prompt, seconds, style);
   const zoom = 1.06 + Math.sin(t * Math.PI) * .05;
   const drift = Math.sin(elapsed * .25) * width * .02;
   ctx.save(); ctx.translate(width / 2 + drift, height / 2); ctx.scale(zoom, zoom); ctx.translate(-width / 2, -height / 2);
@@ -331,12 +331,13 @@ export async function renderInBrowser({ prompt, duration, style, aspectRatio = "
     recorder.start(500);
     const fps = renderSettings.fps;
     const frames = renderSettings.frames;
+    const plannedStoryboard = planStoryboard(prompt, duration, style);\n    // Reuse prompt interpretation across every frame to cut repeated CPU work.
     for (let frame = 0; frame < frames; frame++) {
       const t = frame / frames;
       const elapsed = frame / fps;
-      drawFrame(ctx, canvas.width, canvas.height, prompt, style, duration, t, elapsed, referenceImage, motionStrength);
+      drawFrame(ctx, canvas.width, canvas.height, prompt, style, duration, t, elapsed, referenceImage, motionStrength, plannedStoryboard);
       if (caption) { ctx.save(); ctx.fillStyle = "#00000088"; ctx.fillRect(canvas.width * .08, canvas.height * .78, canvas.width * .84, canvas.height * .12); ctx.fillStyle = "#ffffff"; ctx.font = "bold 22px system-ui,sans-serif"; ctx.textAlign = "center"; ctx.fillText(caption, canvas.width / 2, canvas.height * .85, canvas.width * .78); ctx.restore(); }
-      const plan = planStoryboard(prompt, duration, style);
+      const plan = plannedStoryboard;
       const beat = plan.beats.find(item => t >= item.start && t < item.end) || plan.beats[2];
       ctx.fillStyle = "#ffffffcc"; ctx.font = "bold 16px system-ui,sans-serif"; ctx.textAlign = "center";
       ctx.fillText(beat.shot.toUpperCase(), canvas.width / 2, canvas.height * .91);
@@ -353,7 +354,7 @@ export async function renderInBrowser({ prompt, duration, style, aspectRatio = "
   } finally {
     stream.getTracks().forEach(track => track.stop());
     audioNodes.forEach(node => { try { node.stop?.(); node.disconnect?.(); } catch { /* already stopped */ } });
-    if (audioContext) { try { await audioContext.close(); } catch { /* audio context already closed */ } }
+    if (audioContext) { try { await audioContext.close(); } catch { /* audio context already closed */ } }\n    if (referenceImage) { try { referenceImage.close(); } catch { /* image bitmap already released */ } }
   }
 
   if (signal?.aborted) throw new DOMException("Render cancelled by user.", "AbortError");
