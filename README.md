@@ -53,3 +53,10 @@ VIDGEN_RENDER_MODE=cpu uvicorn app:app --host 0.0.0.0 --port 8000
 ```
 
 Vercel hosts the web frontend; the CPU engine needs a separate reachable machine/server. A Vercel deployment alone does not run persistent video rendering jobs.
+
+
+## Phase 6–8 browser Studio enhancements
+- **Phase 6 — Audio bed:** optional locally synthesized soft ambient tone bed using Web Audio; it is generated in-browser and muxed into MP4 with AAC where supported. This is a simple procedural soundtrack, not speech narration or licensed music. Toggle it Off if a silent clip is desired.
+- **Phase 7 — Editing controls:** add an optional 80-character caption overlay and adjust camera pan/zoom intensity from subtle to strong before rendering.
+- **Phase 8 — Render optimization:** storyboard interpretation is cached once per render rather than recalculated on every frame; browser streams, audio nodes/context, and reference ImageBitmap are released after recording. The existing frame-count and bitrate limits remain in place, and WebM is retained as fallback if MP4 conversion fails.
+- These enhancements are committed to `feature/vercel-browser-renderer`; CI and actual browser audio playback/export still need final confirmation. Rendering is local and device-dependent, especially at 60 seconds on phones or 2 GB RAM systems.
