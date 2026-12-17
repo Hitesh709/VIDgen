@@ -104,3 +104,27 @@ for (const [ratio, width, height] of ratioDimensions) {
 }
 assert.deepEqual(getCanvasDimensions("invalid"), { width: 640, height: 426 }, "Unknown ratio falls back safely");
 console.log("Aspect ratio dimension tests passed: 4 supported ratios plus fallback.");
+
+const phaseOneCueCases = [
+  { prompt: "A green forest at sunrise, cinematic wide shot", scene: "forest", asset: "layered-trees", time: "sunrise", color: "green accents" },
+  { prompt: "A fantasy dragon flying over mountains at night", scene: "dragon", asset: "dragon-silhouette", time: "night" },
+  { prompt: "A boy reading a book beside a window in warm sunlight", scene: "reading", asset: "reader-character", time: "natural scene lighting" },
+  { prompt: "A blue ocean with waves at sunset", scene: "ocean", asset: "waves", time: "sunset", color: "blue accents" }
+];
+for (const item of phaseOneCueCases) {
+  const plan = planStoryboard(item.prompt, 30, "Cinematic");
+  assert.equal(plan.scene, item.scene, `Phase 1 scene intent: ${item.prompt}`);
+  assert.ok(plan.sceneAssets.includes(item.asset), `Phase 2 asset cue ${item.asset}`);
+  assert.equal(plan.visualCues.timeOfDay, item.time);
+  if (item.color) assert.equal(plan.visualCues.colors, item.color);
+  assert.equal(plan.visualCues.style, "Cinematic");
+  assert.equal(plan.beats[0].motion.parallax, "slow");
+  assert.equal(plan.beats[1].motion.intensity, "medium");
+  assert.equal(plan.beats[2].motion.transition, "soft-hold");
+  assert.equal(plan.visualCues.sourceDetails.length > 0, true);
+}
+const styleCues = planStoryboard("A magical anime forest with blue light", 15, "Anime");
+assert.match(styleCues.visualCues.detail, /anime-inspired/i);
+assert.equal(styleCues.visualCues.colors, "blue accents");
+assert.ok(styleCues.sceneAssets.includes("sunbeams"));
+console.log(`Phase 1 prompt detail tests and Phase 2 visual asset planning passed: ${phaseOneCueCases.length} scenes plus style cues.`);
