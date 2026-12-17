@@ -1,4 +1,5 @@
-import { useMemo, useRef, useState } from "react";\nimport { renderInBrowser } from "./browserRenderer.js";
+import { useMemo, useRef, useState } from "react";
+import { renderInBrowser } from "./browserRenderer.js";
 import {
   Aperture, ArrowDownToLine, AudioLines, Check, ChevronDown, Clapperboard,
   Clock3, Film, ImagePlus, LayoutDashboard, LoaderCircle, Menu, Mic2,
@@ -17,7 +18,8 @@ function App() {
   const [ratio, setRatio] = useState("3:2");
   const [style, setStyle] = useState("Cinematic");
   const [mode, setMode] = useState("Text to video");
-  const [status, setStatus] = useState("idle");\n  const [progress, setProgress] = useState(0);
+  const [status, setStatus] = useState("idle");
+  const [progress, setProgress] = useState(0);
   const [isGenerating, setIsGenerating] = useState(false);
   const [videoUrl, setVideoUrl] = useState("");
   const [message, setMessage] = useState("");
