@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from "react";
 import { renderInBrowser } from "./browserRenderer.js";
+import { planStoryboard } from "./promptPlanner.js";
 import {
   Aperture, ArrowDownToLine, AudioLines, Check, ChevronDown, Clapperboard,
   Clock3, Film, ImagePlus, LayoutDashboard, LoaderCircle, Menu, Mic2,
@@ -29,6 +30,7 @@ function App() {
   const fileRef = useRef(null);
 
   const promptCount = useMemo(() => prompt.trim().length, [prompt]);
+  const storyboard = useMemo(() => prompt.trim() ? planStoryboard(prompt, Number.parseInt(duration, 10), style) : null, [prompt, duration, style]);
 
   async function generate() {
     if (!prompt.trim()) {
@@ -111,6 +113,8 @@ function App() {
               </div>
               <label className="field-label" htmlFor="prompt">YOUR VIDEO CONCEPT <span>Be descriptive — set the scene.</span></label>
               <div className="prompt-wrap"><textarea id="prompt" value={prompt} onChange={(e) => { setPrompt(e.target.value); setStatus("idle"); }} placeholder="A cinematic aerial shot sweeping over the lush green valleys of Northeast India at sunrise, soft clouds drifting between mountain peaks, warm golden light, gentle camera movement..." maxLength={1200}/><div className="prompt-footer"><span><Sparkles size={13}/> Be imaginative. Every detail matters.</span><span>{promptCount}/1200</span></div></div>
+
+              {storyboard && mode === "Text to video" && <div className="storyboard-preview" aria-live="polite"><div className="storyboard-head"><Sparkles size={15}/><strong>Prompt storyboard</strong><span>{storyboard.confidence === "low" ? "General scene" : "Prompt matched"}</span></div><div className="storyboard-meta"><b>Scene:</b> {storyboard.scene} <b>Action:</b> {storyboard.action} <b>Camera:</b> {storyboard.camera}</div><p>{storyboard.environment}</p><ol>{storyboard.beats.map((beat) => <li key={beat.shot}><strong>{beat.shot}</strong> — {beat.direction}</li>)}</ol><small>Local prompt planner · review the visual plan before generating</small></div>}
 
               {mode === "Image to video" && <div className="upload-zone" onClick={() => fileRef.current?.click()} role="button" tabIndex={0} onKeyDown={(e) => e.key === "Enter" && fileRef.current?.click()}><Upload size={19}/><span>{file ? file.name : "Upload a reference image or video"}</span><small>PNG, JPG, WEBP or MP4</small><input ref={fileRef} type="file" accept="image/*,video/*" hidden onChange={chooseFile}/></div>}
 
