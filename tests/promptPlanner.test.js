@@ -64,3 +64,17 @@ for (const item of detailCases) {
   assert.equal(plan.interpretation.action, item.action);
 }
 console.log(`Detailed multilingual interpretation tests passed: ${detailCases.length}.`);
+
+const boxingCases = [
+  "Two boxer fight",
+  "Two boxers fighting in a boxing ring",
+  "A boxing match with two fighters"
+];
+for (const prompt of boxingCases) {
+  const plan = planStoryboard(prompt, 6, "Cinematic");
+  assert.equal(plan.scene, "boxing", `Boxing prompt scene: ${prompt}`);
+  assert.equal(plan.action, "fighting", `Boxing prompt action: ${prompt}`);
+  assert.match(plan.environment, /boxing ring/i);
+  assert.match(plan.actionPhrase, /boxers|boxing exchange/i);
+}
+console.log(`Boxing prompt tests passed: ${boxingCases.length}.`);
