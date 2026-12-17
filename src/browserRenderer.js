@@ -266,7 +266,10 @@ function drawFrame(ctx, width, height, prompt, style, seconds, t, elapsed = 0, r
     return;
   }
   const promptPlan = planStoryboard(prompt, seconds, style);
-  drawPromptScene(ctx, width, height, t, promptPlan, prompt, style, elapsed);
+  const zoom = 1.06 + Math.sin(t * Math.PI) * .05;
+  const drift = Math.sin(elapsed * .25) * width * .02;
+  ctx.save(); ctx.translate(width / 2 + drift, height / 2); ctx.scale(zoom, zoom); ctx.translate(-width / 2, -height / 2);
+  drawPromptScene(ctx, width, height, t, promptPlan, prompt, style, elapsed); ctx.restore();
 }
 export async function renderInBrowser({ prompt, duration, style, aspectRatio = "3:2", referenceFile = null, onProgress }) {
   if (!("MediaRecorder" in window) || !HTMLCanvasElement.prototype.captureStream) {
