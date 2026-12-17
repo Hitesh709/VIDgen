@@ -104,6 +104,32 @@ function buildActionForSubjects(subjects, action, fallback) {
   };
   return `${names} ${verbs[action] || fallback}`;
 }
+
+const visualScenePresets = {
+  waterfall: { assets: ["cliff", "flowing-water", "mist", "pool", "foliage"], lighting: "soft daylight", depth: "foreground foliage, midground waterfall, distant woodland" },
+  forest: { assets: ["layered-trees", "sunbeams", "ground-cover", "floating-leaves"], lighting: "dappled woodland light", depth: "near trees, layered woodland, distant canopy" },
+  space: { assets: ["stars", "planet", "orbit-ring", "nebula"], lighting: "cool cosmic glow", depth: "foreground stars, planet midground, deep-space background" },
+  ocean: { assets: ["waves", "foam", "sun-glints", "horizon"], lighting: "blue ocean daylight", depth: "rolling foreground waves, horizon, open sky" },
+  city: { assets: ["skyline", "windows", "street", "light-glow"], lighting: "cinematic city dusk", depth: "street foreground, buildings midground, skyline background" },
+  car: { assets: ["road", "lane-markers", "vehicle", "motion-lines"], lighting: "dramatic road lighting", depth: "road foreground, vehicle midground, distant horizon" },
+  garden: { assets: ["flower-clusters", "stems", "butterflies", "grass"], lighting: "warm garden sunlight", depth: "flowers foreground, garden midground, soft background" },
+  sky: { assets: ["sun", "cloud-banks", "light-rays", "horizon"], lighting: "soft atmospheric light", depth: "cloud foreground, open sky, distant horizon" },
+  mountain: { assets: ["mountain-ridges", "snow-caps", "clouds", "valley"], lighting: "golden alpine light", depth: "near ridge, layered peaks, distant valley" },
+  catmouse: { assets: ["cat-character", "mouse-character", "grass", "storybook-sun"], lighting: "bright storybook light", depth: "characters foreground, park midground, sky background" },
+  dogman: { assets: ["human-character", "dog-character", "park-path", "trees"], lighting: "natural park daylight", depth: "path foreground, characters midground, trees background" },
+  reading: { assets: ["reader-character", "open-book", "window", "desk", "sunlight"], lighting: "warm window sunlight", depth: "book foreground, reader midground, window background" },
+  boxing: { assets: ["two-boxer-characters", "boxing-ring", "ropes", "arena-lights"], lighting: "dramatic arena lights", depth: "ring foreground, fighters midground, crowd background" },
+  dragon: { assets: ["dragon-silhouette", "fantasy-mountains", "clouds", "glowing-eyes"], lighting: "fantasy rim lighting", depth: "dragon foreground, cliffs midground, distant sky" },
+  general: { assets: ["abstract-shapes", "light-particles", "depth-layers"], lighting: "balanced cinematic light", depth: "layered shapes and atmospheric background" }
+};
+function inferVisualCues(text, original, scene, style) {
+  const preset = visualScenePresets[scene] || visualScenePresets.general;
+  const colors = /red|લાલ|लाल/.test(text) ? "red accents" : /blue|વાદળી|नीला/.test(text) ? "blue accents" : /green|લીલું|લીલા|हरा/.test(text) ? "green accents" : "scene-matched palette";
+  const timeOfDay = /sunrise|dawn|સૂર્યોદય|सूर्योदय/.test(text) ? "sunrise" : /sunset|સાંજ|शाम/.test(text) ? "sunset" : /night|રાત|रात/.test(text) ? "night" : "natural scene lighting";
+  const detail = /realistic|વાસ્તવિક|यथार्थ|photoreal/.test(text) ? "illustrative realism cues (procedural renderer; not photoreal footage)" : /anime|એનિમે|एनीमे/.test(text) ? "anime-inspired shapes and color blocking" : /cartoon|કાર્ટૂન|कार्टून/.test(text) ? "cartoon shapes and playful proportions" : "clean stylized cinematic illustration";
+  return { assets: [...preset.assets], lighting: preset.lighting, depth: preset.depth, colors, timeOfDay, detail, style, sourceDetails: original.split(/[,.!?;]+/).map(value => value.trim()).filter(Boolean) };
+}
+
 export function planStoryboard(prompt, duration = 6, style = "Cinematic") {
   const original = String(prompt || "").trim(), text = normalizePromptIntent(original);
   const subjects = detectedSubjects(text);
@@ -146,7 +172,7 @@ export function planStoryboard(prompt, duration = 6, style = "Cinematic") {
     : action === "rising" ? "subject or light rises into view"
     : action === "still" ? "scene holds with subtle ambient movement"
     : buildActionForSubjects(subjects, action, "main elements move with gentle cinematic motion");
-  const beats = [
+  const visualCues = inferVisualCues(text, original, scene, style);\n  const beats = [
     { start: 0, end: .25, shot: "Establishing shot", direction: `Reveal ${environment}; set the mood and introduce ${scene}.`, motion: { camera, ambient: true } },
     { start: .25, end: .75, shot: "Main action", direction: `${actionPhrase}; emphasize ${camera} and clear subject movement.`, motion: { subjects, action, loop: true, gait: action === "walking" || action === "running" ? "alternating-cycle" : "continuous", camera } },
     { start: .75, end: 1, shot: "Closing shot", direction: "Complete the action, settle the motion and finish on a clear visual moment.", motion: { camera, action: "settle", subjects } }
@@ -154,7 +180,7 @@ export function planStoryboard(prompt, duration = 6, style = "Cinematic") {
   return {
     version: "local-storyboard-v3", originalPrompt: original, normalizedPrompt: text, scene, subjects,
     environment, action, actionPhrase, mood, camera, style, duration,
-    visualKeywords: original.split(/[,.!?;]+/).map(s => s.trim()).filter(Boolean),
+    visualKeywords: original.split(/[,.!?;]+/).map(s => s.trim()).filter(Boolean), visualCues, sceneAssets: visualCues.assets,
     beats, confidence: scene === "general" || action === "moving" ? "low" : "rule-based",
     interpretation: { subjects, action, environment, mood, camera, style, duration },
     title: titleCase(scene === "boxing" ? "two boxers fight" : scene === "catmouse" ? "cat and mouse chase" : scene === "dogman" ? "man walking with dog" : scene === "reading" ? "boy reading a book" : scene === "general" ? "your story" : scene + " scene")
