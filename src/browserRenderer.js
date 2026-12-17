@@ -251,11 +251,11 @@ function drawPromptScene(ctx, width, height, t, plan, prompt, style, elapsed = 0
   ctx.fillStyle="#ffffffbb";ctx.font="14px system-ui,sans-serif";ctx.fillText(beat.shot.toUpperCase()+" · "+plan.action.toUpperCase(),width/2,height*.94);
 }
 
-function drawFrame(ctx, width, height, prompt, style, seconds, t, elapsed = 0, referenceImage = null) {
+function drawFrame(ctx, width, height, prompt, style, seconds, t, elapsed = 0, referenceImage = null, motionStrength = 0.5) {
   if (referenceImage) {
-    const zoom = 1.02 + 0.12 * t;
-    const panX = Math.sin(elapsed * 0.25) * width * 0.025;
-    const panY = Math.cos(elapsed * 0.2) * height * 0.02;
+    const zoom = 1.02 + 0.12 * t * motionStrength;
+    const panX = Math.sin(elapsed * 0.25) * width * 0.025 * motionStrength;
+    const panY = Math.cos(elapsed * 0.2) * height * 0.02 * motionStrength;
     const scale = Math.max(width / referenceImage.width, height / referenceImage.height) * zoom;
     const dw = referenceImage.width * scale, dh = referenceImage.height * scale;
     ctx.drawImage(referenceImage, (width - dw) / 2 + panX, (height - dh) / 2 + panY, dw, dh);
@@ -274,7 +274,7 @@ function drawFrame(ctx, width, height, prompt, style, seconds, t, elapsed = 0, r
   ctx.save(); ctx.translate(width / 2 + drift, height / 2); ctx.scale(zoom, zoom); ctx.translate(-width / 2, -height / 2);
   drawPromptScene(ctx, width, height, t, promptPlan, prompt, style, elapsed); ctx.restore();
 }
-export async function renderInBrowser({ prompt, duration, style, aspectRatio = "3:2", referenceFile = null, onProgress, signal }) {
+export async function renderInBrowser({ prompt, duration, style, aspectRatio = "3:2", referenceFile = null, soundtrack = "Off", caption = "", motionStrength = 0.5, onProgress, signal }) {
   const renderSettings = getRenderSettings(duration);
   duration = renderSettings.duration;
   if (!("MediaRecorder" in window) || !HTMLCanvasElement.prototype.captureStream) {
@@ -298,6 +298,23 @@ export async function renderInBrowser({ prompt, duration, style, aspectRatio = "
     }
   }
   const stream = canvas.captureStream(24);
+  let audioContext = null;
+  let audioDestination = null;
+  const audioNodes = [];
+  if (soundtrack === "Ambient" && "AudioContext" in window) {
+    try {
+      audioContext = new AudioContext();
+      audioDestination = audioContext.createMediaStreamDestination();
+      const master = audioContext.createGain(); master.gain.value = 0.035; master.connect(audioDestination);
+      for (const frequency of [110, 164.81, 220]) {
+        const oscillator = audioContext.createOscillator(); const gain = audioContext.createGain();
+        oscillator.type = "sine"; oscillator.frequency.value = frequency; gain.gain.value = frequency === 110 ? 0.55 : 0.22;
+        oscillator.connect(gain); gain.connect(master); oscillator.start(); audioNodes.push(oscillator, gain);
+      }
+      audioDestination.stream.getAudioTracks().forEach(track => stream.addTrack(track));
+      await audioContext.resume();
+    } catch { if (audioContext) await audioContext.close().catch(() => {}); audioContext = null; }
+  }
   const mimeType = MediaRecorder.isTypeSupported("video/webm;codecs=vp9")
     ? "video/webm;codecs=vp9" : "video/webm";
   let recorder;
@@ -317,7 +334,8 @@ export async function renderInBrowser({ prompt, duration, style, aspectRatio = "
     for (let frame = 0; frame < frames; frame++) {
       const t = frame / frames;
       const elapsed = frame / fps;
-      drawFrame(ctx, canvas.width, canvas.height, prompt, style, duration, t, elapsed, referenceImage);
+      drawFrame(ctx, canvas.width, canvas.height, prompt, style, duration, t, elapsed, referenceImage, motionStrength);
+      if (caption) { ctx.save(); ctx.fillStyle = "#00000088"; ctx.fillRect(canvas.width * .08, canvas.height * .78, canvas.width * .84, canvas.height * .12); ctx.fillStyle = "#ffffff"; ctx.font = "bold 22px system-ui,sans-serif"; ctx.textAlign = "center"; ctx.fillText(caption, canvas.width / 2, canvas.height * .85, canvas.width * .78); ctx.restore(); }
       const plan = planStoryboard(prompt, duration, style);
       const beat = plan.beats.find(item => t >= item.start && t < item.end) || plan.beats[2];
       ctx.fillStyle = "#ffffffcc"; ctx.font = "bold 16px system-ui,sans-serif"; ctx.textAlign = "center";
@@ -334,6 +352,8 @@ export async function renderInBrowser({ prompt, duration, style, aspectRatio = "
     throw error;
   } finally {
     stream.getTracks().forEach(track => track.stop());
+    audioNodes.forEach(node => { try { node.stop?.(); node.disconnect?.(); } catch { /* already stopped */ } });
+    if (audioContext) { try { await audioContext.close(); } catch { /* audio context already closed */ } }
   }
 
   if (signal?.aborted) throw new DOMException("Render cancelled by user.", "AbortError");
@@ -349,7 +369,7 @@ export async function renderInBrowser({ prompt, duration, style, aspectRatio = "
     loaded = true;
     if (signal?.aborted) throw new DOMException("Render cancelled by user.", "AbortError");
     await ffmpeg.writeFile("input.webm", new Uint8Array(await webm.arrayBuffer()));
-    const exitCode = await ffmpeg.exec(["-i", "input.webm", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "26", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "output.mp4"]);
+    const exitCode = await ffmpeg.exec(["-i", "input.webm", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "26", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart", "output.mp4"]);
     if (exitCode !== 0) throw new Error("MP4 conversion failed. Please try a shorter clip.");
     const data = await ffmpeg.readFile("output.mp4");
     onProgress?.(100, "MP4 is ready to download.");
