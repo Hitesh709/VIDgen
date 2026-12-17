@@ -236,14 +236,16 @@ function drawFrame(ctx, width, height, prompt, style, seconds, t, elapsed = 0, r
   const promptPlan = planStoryboard(prompt, seconds, style);
   drawPromptScene(ctx, width, height, t, promptPlan, prompt, style, elapsed);
 }
-export async function renderInBrowser({ prompt, duration, style, referenceFile = null, onProgress }) {
+export async function renderInBrowser({ prompt, duration, style, aspectRatio = "3:2", referenceFile = null, onProgress }) {
   if (!("MediaRecorder" in window) || !HTMLCanvasElement.prototype.captureStream) {
     throw new Error("This browser doesn't support local video recording. Please use an updated Chrome or Edge browser.");
   }
 
   const canvas = document.createElement("canvas");
-  canvas.width = 640;
-  canvas.height = 426;
+  const dimensionsByRatio = { "16:9": [640, 360], "9:16": [360, 640], "1:1": [480, 480], "3:2": [640, 426] };
+  const [renderWidth, renderHeight] = dimensionsByRatio[aspectRatio] || dimensionsByRatio["3:2"];
+  canvas.width = renderWidth;
+  canvas.height = renderHeight;
   const ctx = canvas.getContext("2d", { alpha: false });
   if (!ctx) throw new Error("Could not create the video canvas in this browser.");
 
