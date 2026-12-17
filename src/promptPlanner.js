@@ -18,7 +18,8 @@ const vocab = {
     ["boxing", ["boxing", "boxer", "boxers", "fight", "fighting", "boxing match", "two boxers", "kickboxing", "sparring", "मुक्केबाज़ी", "મુક્કાબાજી", "boxer fight", "fight kare"]],
     ["dragon", ["dragon", "monster", "creature"]],
     ["dogman", ["dog man", "man dog", "dog walking", "dog and man", "man and dog", "dog with man", "man with dog", "કૂતરો અને માણસ", "માણસ અને કૂતરો", "कुत्ता और आदमी", "आदमी और कुत्ता", "man ane dog", "dog ane man", "dog sathe man"]],
-    ["reading", ["reading", "read book", "reading book", "book", "पढ़ना", "किताब पढ़", "વાંચવું", "ચોપડી વાંચ", "boy reading book"]],\n    ["person", ["person", "man", "woman", "boy", "girl", "dancer", "hero", "character"]]
+    ["reading", ["reading", "read book", "reading book", "book", "पढ़ना", "किताब पढ़", "વાંચવું", "ચોપડી વાંચ", "boy reading book"]],
+    ["person", ["person", "man", "woman", "boy", "girl", "dancer", "hero", "character"]]
   ],
   actions: [
     ["chasing", ["chase", "chasing", "running after", "follow", "પીછો", "पीछा"]],
