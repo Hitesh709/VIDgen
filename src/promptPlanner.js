@@ -18,7 +18,7 @@ const vocab = {
     ["boxing", ["boxing", "boxer", "boxers", "fight", "fighting", "boxing match", "two boxers", "kickboxing", "sparring", "मुक्केबाज़ी", "મુક્કાબાજી", "boxer fight", "fight kare"]],
     ["dragon", ["dragon", "monster", "creature"]],
     ["dogman", ["dog man", "man dog", "dog walking", "dog and man", "man and dog", "dog with man", "man with dog", "કૂતરો અને માણસ", "માણસ અને કૂતરો", "कुत्ता और आदमी", "आदमी और कुत्ता", "man ane dog", "dog ane man", "dog sathe man"]],
-    ["person", ["person", "man", "woman", "boy", "girl", "dancer", "hero", "character"]]
+    ["reading", ["reading", "read book", "reading book", "book", "पढ़ना", "किताब पढ़", "વાંચવું", "ચોપડી વાંચ", "boy reading book"]],\n    ["person", ["person", "man", "woman", "boy", "girl", "dancer", "hero", "character"]]
   ],
   actions: [
     ["chasing", ["chase", "chasing", "running after", "follow", "પીછો", "पीछा"]],
@@ -103,7 +103,7 @@ function buildActionForSubjects(subjects, action, fallback) {
 export function planStoryboard(prompt, duration = 6, style = "Cinematic") {
   const original = String(prompt || "").trim(), text = normalizePromptIntent(original);
   const subjects = detectedSubjects(text);
-  const scene = matches(text, vocab.scenes) === "boxing" ? "boxing" : (subjects.includes("dog") && subjects.includes("man")) ? "dogman" : matches(text, vocab.scenes) || "general";
+  const scene = matches(text, vocab.scenes) === "boxing" ? "boxing" : (subjects.includes("dog") && subjects.includes("man")) ? "dogman" : matches(text, vocab.scenes) || (/(reading|read book|book|પુસ્તક|ચોપડી|किताब)/.test(text) ? "reading" : "general");
   const detectedAction = matches(text, vocab.actions);
   // In a cat-and-mouse scene, "running" describes the chase rather than generic running.
   const action = scene === "catmouse" && ["running", "moving"].includes(detectedAction) ? "chasing"
@@ -150,6 +150,6 @@ export function planStoryboard(prompt, duration = 6, style = "Cinematic") {
     visualKeywords: original.split(/[,.!?;]+/).map(s => s.trim()).filter(Boolean),
     beats, confidence: scene === "general" || action === "moving" ? "low" : "rule-based",
     interpretation: { subjects, action, environment, mood, camera, style, duration },
-    title: titleCase(scene === "boxing" ? "two boxers fight" : scene === "catmouse" ? "cat and mouse chase" : scene === "dogman" ? "man walking with dog" : scene === "general" ? "your story" : scene + " scene")
+    title: titleCase(scene === "boxing" ? "two boxers fight" : scene === "catmouse" ? "cat and mouse chase" : scene === "dogman" ? "man walking with dog" : scene === "reading" ? "boy reading a book" : scene === "general" ? "your story" : scene + " scene")
   };
 }
