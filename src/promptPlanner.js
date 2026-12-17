@@ -61,7 +61,8 @@ const multilingual = [
   [/आसमान|આકાશ|sky/gi, " sky "], [/पहाड़|પર્વત|ડુંગર|mountain/gi, " mountain "],
   [/कार|ગાડી|કાર|car/gi, " car "], [/फूल|ફૂલ|flower/gi, " flower "],
   [/उड़ना|ઉડવું|flying|fly/gi, " flying "], [/नाचना|નાચવું|dance|dancing/gi, " dancing "],
-  [/पीछा करना|पीछा|પીછો કરવો|પીછો|chasing|chase/gi, " chasing "],\n  [/मुक्का|मुक्केबाज़ी|મુક્કો|મુક્કાબાજી|boxing|boxer|fight|fighting/gi, " boxing "]
+  [/पीछा करना|पीछा|પીછો કરવો|પીછો|chasing|chase/gi, " chasing "],
+  [/मुक्का|मुक्केबाज़ी|મુક્કો|મુક્કાબાજી|boxing|boxer|fight|fighting/gi, " boxing "]
 ];
 export function normalizePromptIntent(prompt) {
   let text = String(prompt || "").toLowerCase();
