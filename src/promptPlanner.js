@@ -102,7 +102,10 @@ export function planStoryboard(prompt, duration = 6, style = "Cinematic") {
   const original = String(prompt || "").trim(), text = normalizePromptIntent(original);
   const subjects = detectedSubjects(text);
   const scene = (subjects.includes("dog") && subjects.includes("man")) ? "dogman" : matches(text, vocab.scenes) || "general";
-  const action = matches(text, vocab.actions) || (/(animation|animated|video|make|create)/.test(text) ? "moving" : "still");
+  const detectedAction = matches(text, vocab.actions);
+  // In a cat-and-mouse scene, "running" describes the chase rather than generic running.
+  const action = scene === "catmouse" && ["running", "moving"].includes(detectedAction) ? "chasing"
+    : detectedAction || (/(animation|animated|video|make|create)/.test(text) ? "moving" : "still");
   const mood = matches(text, vocab.moods) || "cinematic";
   const camera = matches(text, vocab.cameras) || (["waterfall","forest","mountain"].includes(scene) ? "wide shot" : "tracking shot");
   const environment = scene === "waterfall" ? "lush forest, rocky cliff, waterfall pool and mist"
