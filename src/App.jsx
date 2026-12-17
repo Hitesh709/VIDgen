@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";\nimport { renderInBrowser } from "./browserRenderer.js";
 import {
   Aperture, ArrowDownToLine, AudioLines, Check, ChevronDown, Clapperboard,
   Clock3, Film, ImagePlus, LayoutDashboard, LoaderCircle, Menu, Mic2,
@@ -17,7 +17,7 @@ function App() {
   const [ratio, setRatio] = useState("3:2");
   const [style, setStyle] = useState("Cinematic");
   const [mode, setMode] = useState("Text to video");
-  const [status, setStatus] = useState("idle");
+  const [status, setStatus] = useState("idle");\n  const [progress, setProgress] = useState(0);
   const [isGenerating, setIsGenerating] = useState(false);
   const [videoUrl, setVideoUrl] = useState("");
   const [message, setMessage] = useState("");
@@ -32,50 +32,29 @@ function App() {
       setMessage("Describe the video you want to create first.");
       return;
     }
-    const engineUrl = import.meta.env.VITE_VIDGEN_ENGINE_URL;
-    const engineBase = engineUrl ? (engineUrl.endsWith("/") ? engineUrl.slice(0, -1) : engineUrl) : "";
-    if (!engineUrl) {
-      setStatus("idle");
-      setMessage("VIDgen's independent engine foundation is being built. Connect your own GPU server with VITE_VIDGEN_ENGINE_URL when it is ready.");
-      return;
-    }
     if (mode === "Image to video") {
-      setMessage("CPU-first mode currently supports prompt-to-motion-graphics video. Reference image animation is a later milestone");
+      setMessage("Reference-image animation is not included in this browser renderer yet. Switch to Text to video.");
       return;
     }
     setIsGenerating(true);
     setVideoUrl("");
+    setProgress(0);
     setStatus("generating");
-    setMessage("Sending your project to the VIDgen engine…");
+    setMessage("Preparing your local VIDgen render…");
     try {
-      const body = new FormData();
-      body.append("prompt", prompt.trim());
-      body.append("duration_seconds", String(Number.parseInt(duration, 10)));
-      body.append("aspect_ratio", ratio);
-      body.append("style", style);
-
-      const start = await fetch(`${engineBase}/jobs`, { method: "POST", body });
-      const first = await start.json();
-      if (!start.ok) throw new Error(first.detail || first.error || "VIDgen engine could not start this job.");
-      if (!first.id) throw new Error("VIDgen engine returned no job ID.");
-      setMessage("VIDgen is rendering your video on its configured model…");
-      for (let attempt = 0; attempt < 180; attempt += 1) {
-        await new Promise(resolve => setTimeout(resolve, 5000));
-        const check = await fetch(`${engineBase}/jobs/${encodeURIComponent(first.id)}`);
-        const result = await check.json();
-        if (!check.ok) throw new Error(result.detail || "Could not read VIDgen job status.");
-        if (result.status === "succeeded" && result.video_url) {
-          setVideoUrl(`${engineBase}${result.video_url}`);
-          setStatus("done");
-          setMessage("Your video was rendered by the VIDgen CPU-first engine.");
-          return;
-        }
-        if (result.status === "failed") throw new Error(result.error || "VIDgen could not complete this render.");
-      }
-      throw new Error("This render is taking longer than expected. Check the project queue and try again.");
+      const blob = await renderInBrowser({
+        prompt: prompt.trim(),
+        duration: Number.parseInt(duration, 10),
+        style,
+        onProgress: (value, text) => { setProgress(value); setMessage(text); },
+      });
+      const url = URL.createObjectURL(blob);
+      setVideoUrl(url);
+      setStatus("done");
+      setMessage("Your MP4 is ready. It was rendered locally in this browser; no external render server was used.");
     } catch (error) {
       setStatus("error");
-      setMessage(error.message || "VIDgen engine request failed.");
+      setMessage(error.message || "VIDgen browser render failed.");
     } finally {
       setIsGenerating(false);
     }
@@ -111,7 +90,7 @@ function App() {
         <header className="topbar">
           <button className="mobile-menu icon-button" onClick={() => setMenuOpen(!menuOpen)} aria-label="Open menu"><Menu size={20}/></button>
           <div className="breadcrumb">Workspace <span>/</span> <strong>Studio</strong></div>
-          <div className="top-actions"><span className="status-pill"><i/> Studio online</span><button className="help-button" onClick={() => setMessage("VIDgen Studio — create a brief and send it to your self-hosted VIDgen engine.")}>Help</button><div className="avatar small">V</div></div>
+          <div className="top-actions"><span className="status-pill"><i/> Studio online</span><button className="help-button" onClick={() => setMessage("VIDgen Studio renders prompt-led motion graphics in your browser and exports MP4.")}>Help</button><div className="avatar small">V</div></div>
         </header>
 
         <div className="content-wrap">
@@ -137,8 +116,8 @@ function App() {
                 <label><span><Clapperboard size={14}/> VISUAL STYLE</span><div className="select-wrap"><select value={style} onChange={(e) => setStyle(e.target.value)}><option>Cinematic</option><option>Photorealistic</option><option>Anime</option><option>3D animation</option><option>Documentary</option><option>Vintage film</option></select><ChevronDown size={14}/></div></label>
                 <label className="ratio-field"><span><Film size={14}/> ASPECT RATIO</span><div className="ratio-options">{["3:2"].map(r => <button key={r} className={ratio === r ? "chosen" : ""} onClick={() => setRatio(r)}>{r}</button>)}</div></label>
               </div>
-              <button className="generate-button" onClick={generate} disabled={isGenerating}><Sparkles size={17}/> {isGenerating ? "Generating…" : "Generate video"} <span>{isGenerating ? <LoaderCircle className="spin" size={16}/> : "↗"}</span></button>
-              <div className="fine-print">Your idea stays yours. CPU-first mode uses lightweight procedural motion graphics, not diffusion-generated live-action footage.</div>
+              <button className="generate-button" onClick={generate} disabled={isGenerating}><Sparkles size={17}/> {isGenerating ? `Generating ${progress}%…` : "Generate video"} <span>{isGenerating ? <LoaderCircle className="spin" size={16}/> : "↗"}</span></button>
+              <div className="fine-print">Vercel-hosted Studio renders motion-graphic MP4s locally in your browser. This is not photorealistic diffusion video.</div>
               {message && <div className={`notice ${status === "demo" ? "notice-info" : ""}`}><span>{status === "demo" ? <Check size={15}/> : <AudioLines size={15}/>}</span><p>{message}</p><button onClick={() => setMessage("")} aria-label="Dismiss"><X size={14}/></button></div>}
             </div>
 
