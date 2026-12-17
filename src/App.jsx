@@ -26,7 +26,8 @@ function App() {
   const [outputType, setOutputType] = useState("mp4");
   const [message, setMessage] = useState("");
   const [file, setFile] = useState(null);
-  const [menuOpen, setMenuOpen] = useState(false);\n  const [storyboardRefresh, setStoryboardRefresh] = useState(0);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [storyboardRefresh, setStoryboardRefresh] = useState(0);
   const fileRef = useRef(null);
 
   const promptCount = useMemo(() => prompt.trim().length, [prompt]);
