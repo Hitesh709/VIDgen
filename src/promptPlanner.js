@@ -15,6 +15,7 @@ const vocab = {
     ["garden", ["flower", "garden", "butterfly", "plants", "meadow"]],
     ["sky", ["sunset", "sunrise", "sun", "sky", "cloud", "rainbow"]],
     ["mountain", ["mountain", "hills", "snow", "landscape", "valley"]],
+    ["boxing", ["boxing", "boxer", "boxers", "fight", "fighting", "boxing match", "two boxers", "kickboxing", "sparring"]],
     ["dragon", ["dragon", "monster", "creature"]],
     ["dogman", ["dog man", "man dog", "dog walking", "dog and man", "man and dog", "dog with man", "man with dog", "કૂતરો અને માણસ", "માણસ અને કૂતરો", "कुत्ता और आदमी", "आदमी और कुत्ता", "man ane dog", "dog ane man", "dog sathe man"]],
     ["person", ["person", "man", "woman", "boy", "girl", "dancer", "hero", "character"]]
@@ -101,11 +102,11 @@ function buildActionForSubjects(subjects, action, fallback) {
 export function planStoryboard(prompt, duration = 6, style = "Cinematic") {
   const original = String(prompt || "").trim(), text = normalizePromptIntent(original);
   const subjects = detectedSubjects(text);
-  const scene = (subjects.includes("dog") && subjects.includes("man")) ? "dogman" : matches(text, vocab.scenes) || "general";
+  const scene = matches(text, vocab.scenes) === "boxing" ? "boxing" : (subjects.includes("dog") && subjects.includes("man")) ? "dogman" : matches(text, vocab.scenes) || "general";
   const detectedAction = matches(text, vocab.actions);
   // In a cat-and-mouse scene, "running" describes the chase rather than generic running.
   const action = scene === "catmouse" && ["running", "moving"].includes(detectedAction) ? "chasing"
-    : detectedAction || (/(animation|animated|video|make|create)/.test(text) ? "moving" : "still");
+    : scene === "boxing" ? "fighting" : detectedAction || (/(animation|animated|video|make|create)/.test(text) ? "moving" : "still");
   const mood = matches(text, vocab.moods) || (scene === "catmouse" ? "playful" : "cinematic");
   const camera = matches(text, vocab.cameras) || (["waterfall","forest","mountain"].includes(scene) ? "wide shot" : "tracking shot");
   const environment = scene === "waterfall" ? "lush forest, rocky cliff, waterfall pool and mist"
@@ -118,12 +119,14 @@ export function planStoryboard(prompt, duration = 6, style = "Cinematic") {
     : scene === "garden" ? "green garden, colorful flowers and plants"
     : scene === "sky" ? "open sky, clouds and warm sunlight"
     : scene === "mountain" ? "layered mountains, hills and scenic horizon"
+    : scene === "boxing" ? "boxing ring with ropes, overhead arena lights and a crowd in the background"
     : scene === "dragon" ? "fantasy landscape with dramatic scale"
     : scene === "dogman" ? "park path, a human companion and a dog walking together"
     : scene === "person" ? "stylized character-focused scene"
     : "visual setting inferred from the prompt";
   const actionPhrase = scene === "dogman" && action === "walking"
     ? "a man and his dog walk side-by-side along a path with alternating leg cycles and synchronized forward movement"
+    : action === "fighting" ? "two boxers face each other, guard up, punch and dodge in a choreographed boxing exchange"
     : action === "chasing" ? "subjects pursue one another"
     : action === "running" ? "subject runs across the scene"
     : action === "flying" ? "subject travels through the air"
@@ -146,6 +149,6 @@ export function planStoryboard(prompt, duration = 6, style = "Cinematic") {
     visualKeywords: original.split(/[,.!?;]+/).map(s => s.trim()).filter(Boolean),
     beats, confidence: scene === "general" || action === "moving" ? "low" : "rule-based",
     interpretation: { subjects, action, environment, mood, camera, style, duration },
-    title: titleCase(scene === "catmouse" ? "cat and mouse chase" : scene === "dogman" ? "man walking with dog" : scene === "general" ? "your story" : scene + " scene")
+    title: titleCase(scene === "boxing" ? "two boxers fight" : scene === "catmouse" ? "cat and mouse chase" : scene === "dogman" ? "man walking with dog" : scene === "general" ? "your story" : scene + " scene")
   };
 }
