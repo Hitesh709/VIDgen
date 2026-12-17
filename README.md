@@ -21,6 +21,17 @@ CogVideoX-2B remains as an experimental model path, requiring a large local mode
 - `engine/core/model.py`: CPU-first selector with optional lazy-loaded CogVideoX adapter
 - No hosted third-party inference API is called
 
+## Vercel browser renderer (Studio UI)
+The deployed React Studio also includes a browser-local Canvas motion-graphics renderer:
+- Prompt storyboard planning with dedicated procedural scenes for selected subjects/actions.
+- Text-to-video and image-to-video (image-to-video adds camera pan/zoom; it does not synthesize new subject motion).
+- 6, 15, 30 and 60 second browser recordings at 24 FPS.
+- Aspect-ratio outputs: 16:9 landscape, 9:16 portrait, 1:1 square and 3:2.
+- WebM recording with best-effort FFmpeg WASM MP4 conversion; WebM is returned if MP4 conversion fails.
+- Browser rendering is performed on the visitor's device and may be slow or memory-constrained for long clips, especially on phones.
+
+This Studio renderer is procedural motion graphics, not photorealistic diffusion video. The optional CPU engine described above is a separate FastAPI rendering service and is not automatically hosted by Vercel.
+
 ## Run the web studio
 ```bash
 npm install
