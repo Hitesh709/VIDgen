@@ -148,7 +148,16 @@ export async function renderInBrowser({ prompt, duration, style, referenceFile =
   const ctx = canvas.getContext("2d", { alpha: false });
   if (!ctx) throw new Error("Could not create the video canvas in this browser.");
 
-  let referenceImage = null;\n  if (referenceFile) {\n    if (!referenceFile.type.startsWith("image/")) throw new Error("Image-to-video currently requires a PNG, JPG, or WEBP image.");\n    try { referenceImage = await createImageBitmap(referenceFile); } catch { throw new Error("Could not read the selected reference image. Try a PNG or JPG."); }\n  }\n  const stream = canvas.captureStream(24);
+  let referenceImage = null;
+  if (referenceFile) {
+    if (!referenceFile.type.startsWith("image/")) throw new Error("Image-to-video currently requires a PNG, JPG, or WEBP image.");
+    try {
+      referenceImage = await createImageBitmap(referenceFile);
+    } catch {
+      throw new Error("Could not read the selected reference image. Try a PNG or JPG.");
+    }
+  }
+  const stream = canvas.captureStream(24);
   const mimeType = MediaRecorder.isTypeSupported("video/webm;codecs=vp9")
     ? "video/webm;codecs=vp9" : "video/webm";
   let recorder;
