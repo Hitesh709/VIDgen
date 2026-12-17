@@ -1,17 +1,25 @@
-# VIDgen — Independent AI Video Studio
+# VIDgen — CPU-first Independent Video Studio
 
-VIDgen is being built as an independent, self-hosted AI video platform. The web studio is the user interface; the separate VIDgen Engine runs locally stored model weights on GPU hardware controlled by the project owner.
+VIDgen Studio now has a lightweight CPU-first rendering path intended for modest machines. It does not load CogVideoX, PyTorch or a diffusion model in CPU mode.
+
+## CPU-first mode (default)
+- Prompt-driven procedural cinematic scene cards with slow visual drift, layered shapes and text overlays.
+- 6, 15, 30 and 60 second MP4 output.
+- Frame-by-frame streaming into FFmpeg to avoid keeping the entire video in RAM.
+- Minimal install: `pip install -r engine/requirements-cpu.txt`
+- Set `VIDGEN_RENDER_MODE=cpu` (default), then run FastAPI as described in `engine/README.md`.
+
+**Honest capability note:** CPU-first mode is a lightweight motion-graphics/story-reel renderer. It is not a diffusion model and does not generate photorealistic, continuous AI footage. A 60-second video is an output-length target; performance depends on CPU speed and FFmpeg configuration. A strict 2 GB RAM machine still needs real-device testing.
+
+## Optional diffusion mode
+CogVideoX-2B remains as an experimental model path, requiring a large local model download and much more memory/GPU capacity. Set `VIDGEN_RENDER_MODE=diffusion` and configure `VIDGEN_MODEL_PATH` to use it. CPU mode is the default.
 
 ## Architecture
-- `src/`: React + Vite creative studio
-- `engine/`: FastAPI job API, SQLite job metadata, local model loader and MP4 output
-- `engine/core/model.py`: explicit CogVideoX-2B adapter, loaded from local disk only
-- No third-party inference API is called by the engine
-
-## First model: CogVideoX-2B
-VIDgen Engine v0.1 uses [CogVideoX-2B](https://huggingface.co/zai-org/CogVideoX-2b), an open model released under Apache 2.0. The model weights are downloaded once to storage controlled by the project owner, then loaded with `local_files_only=True`. Downloading public weights is not the same as using a hosted inference API.
-
-The first milestone is deliberately limited to a native 720×480, 6-second, 8-fps text-to-video clip. Aspect-ratio conversion, longer clips, image-to-video, and multi-model routing are later milestones.
+- `src/`: React + Vite studio UI
+- `engine/app.py`: FastAPI jobs API, SQLite job metadata, output serving
+- `engine/core/cpu_renderer.py`: procedural CPU renderer, streamed frame output
+- `engine/core/model.py`: CPU-first selector with optional lazy-loaded CogVideoX adapter
+- No hosted third-party inference API is called
 
 ## Run the web studio
 ```bash
@@ -19,16 +27,14 @@ npm install
 npm run dev
 ```
 
-To connect the studio to a self-hosted engine, set `VITE_VIDGEN_ENGINE_URL` to the engine's HTTPS base URL in Vercel and redeploy.
+## Run CPU engine
+```bash
+cd engine
+python -m venv .venv
+# activate the environment for your OS
+pip install -r requirements-cpu.txt
+# Install FFmpeg separately and ensure ffmpeg is on PATH
+VIDGEN_RENDER_MODE=cpu uvicorn app:app --host 0.0.0.0 --port 8000
+```
 
-## Test on a free GPU
-Open [notebooks/VIDgen_CogVideoX2B_Kaggle.ipynb](notebooks/VIDgen_CogVideoX2B_Kaggle.ipynb) in Kaggle, enable Internet and a GPU accelerator, then run the notebook top to bottom. Free GPU availability is not guaranteed, and the notebook is for testing rather than permanent hosting.
-
-## Run the independent engine
-Read [engine/README.md](engine/README.md). The engine requires a GPU host and a local CogVideoX-2B model directory. It does not download model weights automatically or call a hosted inference service.
-
-## Important current status
-The repository contains the application and engine integration, but generation is not yet proven until the model is downloaded to a GPU session and a real MP4 test completes. Free Kaggle GPU sessions are temporary development/test environments, not permanent API hosting. Production needs a GPU machine controlled by the project owner.
-
-## Deploy
-Vercel hosts the React studio. GPU inference must run on a machine you control; a standard Vercel frontend deployment is not a GPU model host.
+Vercel hosts the web frontend; the CPU engine needs a separate reachable machine/server. A Vercel deployment alone does not run persistent video rendering jobs.
