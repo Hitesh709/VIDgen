@@ -112,7 +112,7 @@ export function planStoryboard(prompt, duration = 6, style = "Cinematic") {
     : scene === "boxing" ? "fighting" : detectedAction || (/(animation|animated|video|make|create)/.test(text) ? "moving" : "still");
   const mood = matches(text, vocab.moods) || (scene === "catmouse" ? "playful" : "cinematic");
   const camera = matches(text, vocab.cameras) || (["waterfall","forest","mountain"].includes(scene) ? "wide shot" : "tracking shot");
-  const environment = scene === "waterfall" ? "lush forest, rocky cliff, waterfall pool and mist"
+  const environment = scene === "reading" ? "cozy room beside a window, comfortable seat, colorful open book and soft natural sunlight"\n    : scene === "waterfall" ? "lush forest, rocky cliff, waterfall pool and mist"
     : scene === "forest" ? "layered green woodland, leafy canopy and natural ground"
     : scene === "catmouse" ? "bright storybook outdoor chase setting"
     : scene === "space" ? "deep space, stars and distant planets"
@@ -127,7 +127,7 @@ export function planStoryboard(prompt, duration = 6, style = "Cinematic") {
     : scene === "dogman" ? "park path, a human companion and a dog walking together"
     : scene === "person" ? "stylized character-focused scene"
     : "visual setting inferred from the prompt";
-  const actionPhrase = scene === "dogman" && action === "walking"
+  const actionPhrase = scene === "reading" ? "a boy sits near a window reading a colorful book, gently turning pages with warm sunlight and subtle camera movement"\n    : scene === "dogman" && action === "walking"
     ? "a man and his dog walk side-by-side along a path with alternating leg cycles and synchronized forward movement"
     : action === "fighting" ? "two boxers face each other, guard up, punch and dodge in a choreographed boxing exchange"
     : action === "chasing" ? "subjects pursue one another"
