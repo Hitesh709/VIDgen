@@ -37,8 +37,8 @@ function App() {
       setMessage("Describe the video you want to create first.");
       return;
     }
-    if (mode === "Image to video") {
-      setMessage("Reference-image animation is not included in this browser renderer yet. Switch to Text to video.");
+    if (mode === "Image to video" && !file) {
+      setMessage("Upload a reference image first, then describe the motion you want.");
       return;
     }
     setIsGenerating(true);
@@ -51,6 +51,7 @@ function App() {
         prompt: prompt.trim(),
         duration: Number.parseInt(duration, 10),
         style,
+        referenceFile: mode === "Image to video" ? file : null,
         onProgress: (value, text) => { setProgress(value); setMessage(text); },
       });
       const url = URL.createObjectURL(blob);
@@ -69,8 +70,8 @@ function App() {
   function chooseFile(event) {
     const selected = event.target.files?.[0];
     if (!selected) return;
-    if (!selected.type.startsWith("image/") && !selected.type.startsWith("video/")) {
-      setMessage("Please choose an image or video file.");
+    if (!selected.type.startsWith("image/")) {
+      setMessage("Please choose a still image (PNG, JPG, or WEBP) for image-to-video.");
       return;
     }
     setFile(selected);
