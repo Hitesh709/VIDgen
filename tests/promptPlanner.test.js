@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { getCanvasDimensions } from "../src/renderDimensions.js";
 import { planStoryboard } from "../src/promptPlanner.js";
 
 const cases = [
@@ -91,3 +92,15 @@ for (const prompt of readingPrompts) {
   assert.match(plan.beats[1].direction, /reading|book|page/i);
 }
 console.log(`Reading scene tests passed: ${readingPrompts.length} English/Gujarati/Hindi prompts.`);
+
+const ratioDimensions = [
+  ["16:9", 640, 360],
+  ["9:16", 360, 640],
+  ["1:1", 480, 480],
+  ["3:2", 640, 426],
+];
+for (const [ratio, width, height] of ratioDimensions) {
+  assert.deepEqual(getCanvasDimensions(ratio), { width, height }, `Canvas dimensions for ${ratio}`);
+}
+assert.deepEqual(getCanvasDimensions("invalid"), { width: 640, height: 426 }, "Unknown ratio falls back safely");
+console.log("Aspect ratio dimension tests passed: 4 supported ratios plus fallback.");
