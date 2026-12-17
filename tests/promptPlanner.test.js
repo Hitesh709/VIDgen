@@ -78,3 +78,16 @@ for (const prompt of boxingCases) {
   assert.match(plan.actionPhrase, /boxers|boxing exchange/i);
 }
 console.log(`Boxing prompt tests passed: ${boxingCases.length}.`);
+
+const readingPrompts = [
+  "A young boy sitting near a window, happily reading a colorful book. Soft sunlight, gentle camera movement, peaceful atmosphere, animated cartoon style",
+  "એક છોકરો બારી પાસે બેસીને રંગીન પુસ્તક વાંચે છે",
+  "एक लड़का खिड़की के पास बैठकर किताब पढ़ रहा है"
+];
+for (const prompt of readingPrompts) {
+  const plan = planStoryboard(prompt, 6, "Cinematic");
+  assert.equal(plan.scene, "reading", `Reading prompt scene: ${prompt}`);
+  assert.match(plan.environment, /window|room|book|sunlight/i);
+  assert.match(plan.beats[1].direction, /reading|book|page/i);
+}
+console.log(`Reading scene tests passed: ${readingPrompts.length} English/Gujarati/Hindi prompts.`);
