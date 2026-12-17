@@ -21,7 +21,8 @@ function App() {
   const [status, setStatus] = useState("idle");
   const [progress, setProgress] = useState(0);
   const [isGenerating, setIsGenerating] = useState(false);
-  const [videoUrl, setVideoUrl] = useState("");\n  const [outputType, setOutputType] = useState("mp4");
+  const [videoUrl, setVideoUrl] = useState("");
+  const [outputType, setOutputType] = useState("mp4");
   const [message, setMessage] = useState("");
   const [file, setFile] = useState(null);
   const [menuOpen, setMenuOpen] = useState(false);
