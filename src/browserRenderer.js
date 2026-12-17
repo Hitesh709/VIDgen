@@ -117,75 +117,25 @@ function drawPromptScene(ctx, width, height, t, plan, prompt, style, elapsed = 0
 }
 
 function drawFrame(ctx, width, height, prompt, style, seconds, t, elapsed = 0, referenceImage = null) {
-  const promptPlan = planStoryboard(prompt, seconds, style);
-  drawPromptScene(ctx, width, height, t, promptPlan, prompt, style);
-  return;
-  const [top, mid, glow] = paletteFor(prompt);
-  const gradient = ctx.createLinearGradient(0, 0, 0, height);
-  gradient.addColorStop(0, top);
-  gradient.addColorStop(1, mid);
-  ctx.fillStyle = gradient;
-  ctx.fillRect(0, 0, width, height);
-
-  const cx = width * (0.68 + 0.055 * Math.sin(t * Math.PI * 2));
-  const cy = height * 0.28;
-  const radius = height * 0.27;
-  const light = ctx.createRadialGradient(cx, cy, 2, cx, cy, radius);
-  light.addColorStop(0, glow + "bb");
-  light.addColorStop(1, glow + "00");
-  ctx.fillStyle = light;
-  ctx.fillRect(0, 0, width, height);
-
-  const drift = height * 0.04 * Math.sin(t * Math.PI * 2);
-  ctx.fillStyle = "#0c1420d9";
-  ctx.beginPath();
-  ctx.moveTo(0, height * .65);
-  ctx.lineTo(width * .2, height * .42);
-  ctx.lineTo(width * .42, height * .68);
-  ctx.lineTo(width * .7, height * .38);
-  ctx.lineTo(width, height * .62);
-  ctx.lineTo(width, height);
-  ctx.lineTo(0, height);
-  ctx.closePath();
-  ctx.fill();
-
-  ctx.fillStyle = "#050c18f2";
-  ctx.beginPath();
-  ctx.moveTo(0, height * .78);
-  ctx.lineTo(width * .25, height * .56 + drift);
-  ctx.lineTo(width * .55, height * .77);
-  ctx.lineTo(width * .8, height * .53 - drift);
-  ctx.lineTo(width, height * .72);
-  ctx.lineTo(width, height);
-  ctx.lineTo(0, height);
-  ctx.closePath();
-  ctx.fill();
-
-  const words = prompt.trim().split(/\s+/);
-  const lines = [];
-  let line = "";
-  for (const word of words) {
-    const next = line ? line + " " + word : word;
-    if (next.length > 36 && line) { lines.push(line); line = word; }
-    else line = next;
+  if (referenceImage) {
+    const zoom = 1.02 + 0.12 * t;
+    const panX = Math.sin(elapsed * 0.25) * width * 0.025;
+    const panY = Math.cos(elapsed * 0.2) * height * 0.02;
+    const scale = Math.max(width / referenceImage.width, height / referenceImage.height) * zoom;
+    const dw = referenceImage.width * scale, dh = referenceImage.height * scale;
+    ctx.drawImage(referenceImage, (width - dw) / 2 + panX, (height - dh) / 2 + panY, dw, dh);
+    const shade = ctx.createLinearGradient(0, 0, 0, height);
+    shade.addColorStop(0, "#00000025"); shade.addColorStop(1, "#00000066");
+    ctx.fillStyle = shade; ctx.fillRect(0, 0, width, height);
+    if (prompt.trim()) {
+      ctx.fillStyle = "#ffffffee"; ctx.font = "bold 20px system-ui,sans-serif"; ctx.textAlign = "center";
+      ctx.fillText(prompt.trim().slice(0, 80), width / 2, height * 0.9, width * 0.88);
+    }
+    return;
   }
-  if (line) lines.push(line);
-  const shown = lines.slice(0, 4);
-  const boxY = height * .1;
-  ctx.fillStyle = "#00000065";
-  ctx.beginPath();
-  ctx.roundRect(width * .045, boxY, width * .91, shown.length * height * .075 + height * .09, 16);
-  ctx.fill();
-  ctx.fillStyle = "#ffffff";
-  ctx.font = `600 ${Math.round(height * .055)}px system-ui, sans-serif`;
-  ctx.textBaseline = "top";
-  shown.forEach((text, i) => ctx.fillText(text, width * .075, boxY + height * .035 + i * height * .075, width * .84));
-
-  ctx.fillStyle = "#ffffffbb";
-  ctx.font = `500 ${Math.round(height * .026)}px system-ui, sans-serif`;
-  ctx.fillText(`VIDGEN / ${style.toUpperCase()} / ${Math.floor(seconds * t / 6) + 1}`, width * .05, height * .92);
+  const promptPlan = planStoryboard(prompt, seconds, style);
+  drawPromptScene(ctx, width, height, t, promptPlan, prompt, style, elapsed);
 }
-
 export async function renderInBrowser({ prompt, duration, style, referenceFile = null, onProgress }) {
   if (!("MediaRecorder" in window) || !HTMLCanvasElement.prototype.captureStream) {
     throw new Error("This browser doesn't support local video recording. Please use an updated Chrome or Edge browser.");
