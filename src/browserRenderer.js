@@ -5,6 +5,7 @@
  */
 import { FFmpeg } from "@ffmpeg/ffmpeg";
 import { toBlobURL } from "@ffmpeg/util";
+import { planStoryboard } from "./promptPlanner.js";
 
 const palettes = [
   ["#07142d", "#315d91", "#f0ac67"],
@@ -73,26 +74,6 @@ function drawWaterfallScene(ctx, width, height, t, style) {
   ctx.fillStyle="#163e30";ctx.font="bold 25px system-ui,sans-serif";ctx.textAlign="center";ctx.fillText("FOREST WATERFALL",width/2,height*.08);
 }
 
-// Lightweight local prompt planner: extracts scene, subjects, mood and motion
-// from natural-language requests, then selects a matching visual composition.
-function planPrompt(prompt) {
-  const p = prompt.toLowerCase();
-  const has = (...terms) => terms.some(term => p.includes(term));
-  const scene = has("waterfall","water fall","forest","green trees","nature","natural") ? "waterfall"
-    : has("cat","mouse","kitten","tom and jerry") ? "catmouse"
-    : has("space","planet","galaxy","astronaut","rocket","stars") ? "space"
-    : has("ocean","sea","beach","underwater","fish","wave") ? "ocean"
-    : has("city","street","buildings","skyscraper","traffic") ? "city"
-    : has("car","race","racing","vehicle") ? "car"
-    : has("flower","garden","butterfly","plants") ? "garden"
-    : has("sunset","sunrise","sun","sky","cloud") ? "sky"
-    : has("mountain","hills","snow","landscape") ? "mountain"
-    : "abstract";
-  const motion = has("run","running","chase","chasing","fly","flying","fall","falling","flow","flowing","waterfall","wave","waves","moving","motion","animation","animated","dance","dancing","spin","spinning","race","racing");
-  const mood = has("happy","cute","playful","fun") ? "playful" : has("dark","scary","horror","mysterious") ? "dark" : has("dream","magic","fantasy","beautiful") ? "dreamy" : "cinematic";
-  return { scene, motion, mood, subjects: p.split(/[^a-z]+/).filter(Boolean).slice(0, 12) };
-}
-
 function drawPromptScene(ctx, width, height, t, plan, prompt, style) {
   const p = plan.scene;
   if (p === "waterfall") { drawWaterfallScene(ctx,width,height,t,style); return; }
@@ -130,13 +111,13 @@ function drawPromptScene(ctx, width, height, t, plan, prompt, style) {
   } else {
     const x=width*(.5+.15*Math.sin(t*6)),y=height*(.48+.1*Math.cos(t*5));ctx.fillStyle=accent;ctx.beginPath();ctx.arc(x,y,height*.16,0,Math.PI*2);ctx.fill();for(let i=0;i<8;i++){ctx.strokeStyle=accent+"88";ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,height*(.2+i*.04),t+i,t+i+1.2);ctx.stroke();}
   }
-  const headline=plan.subjects.slice(0,5).join(" ").toUpperCase()||"YOUR STORY";
-  ctx.fillStyle="#ffffffdd";ctx.font="bold 22px system-ui,sans-serif";ctx.textAlign="center";ctx.fillText(headline,width/2,height*.1,width*.9);
-  ctx.fillStyle="#ffffff99";ctx.font="14px system-ui,sans-serif";ctx.fillText(plan.mood.toUpperCase()+" / "+style.toUpperCase(),width/2,height*.94);
+  const beat = plan.beats.find(item => t >= item.start && t < item.end) || plan.beats[2];
+  ctx.fillStyle="#ffffffdd";ctx.font="bold 22px system-ui,sans-serif";ctx.textAlign="center";ctx.fillText(plan.title.toUpperCase(),width/2,height*.1,width*.9);
+  ctx.fillStyle="#ffffffbb";ctx.font="14px system-ui,sans-serif";ctx.fillText(beat.shot.toUpperCase()+" · "+plan.action.toUpperCase(),width/2,height*.94);
 }
 
 function drawFrame(ctx, width, height, prompt, style, seconds, t) {
-  const promptPlan = planPrompt(prompt);
+  const promptPlan = planStoryboard(prompt, seconds, style);
   drawPromptScene(ctx, width, height, t, promptPlan, prompt, style);
   return;
   const [top, mid, glow] = paletteFor(prompt);
