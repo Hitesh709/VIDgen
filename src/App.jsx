@@ -21,7 +21,7 @@ function App() {
   const [status, setStatus] = useState("idle");
   const [progress, setProgress] = useState(0);
   const [isGenerating, setIsGenerating] = useState(false);
-  const [videoUrl, setVideoUrl] = useState("");
+  const [videoUrl, setVideoUrl] = useState("");\n  const [outputType, setOutputType] = useState("mp4");
   const [message, setMessage] = useState("");
   const [file, setFile] = useState(null);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -50,7 +50,7 @@ function App() {
         style,
         onProgress: (value, text) => { setProgress(value); setMessage(text); },
       });
-      const url = URL.createObjectURL(blob);
+      const url = URL.createObjectURL(blob);\n      setOutputType(blob.type === "video/mp4" ? "mp4" : "webm");
       setVideoUrl(url);
       setStatus("done");
       setMessage(blob.type === "video/mp4" ? "Your MP4 is ready. It was rendered locally in this browser; no external render server was used." : "MP4 conversion failed on this browser, but your video was saved as WebM instead. You can still play or download it.");
@@ -133,7 +133,7 @@ function App() {
                     <div className="screen-bottom"><span><span className="red-dot"/> {isGenerating ? "RENDERING VIDEO" : "READY TO CREATE"}</span><span>00:00 / {duration.replace(" seconds","s")}</span></div>
                   </>}
                 </div>
-                {videoUrl && <a className="download-video" href={videoUrl} download={`vidgen-video.${status === "done" ? "mp4" : "webm"}`} target="_blank" rel="noreferrer"><ArrowDownToLine size={15}/> Open / download generated video</a>}
+                {videoUrl && <a className="download-video" href={videoUrl} download={`vidgen-video.${outputType}`} target="_blank" rel="noreferrer"><ArrowDownToLine size={15}/> Open / download generated video</a>}
                 <div className="preview-meta"><span><span className="meta-icon"><Film size={14}/></span> {ratio} format</span><span><span className="meta-icon"><WandSparkles size={14}/></span> {style} look</span><span><span className="meta-icon"><Clock3 size={14}/></span> {duration}</span></div>
               </div>
               <div className="tip-card"><div className="tip-icon"><Mic2 size={18}/></div><div><strong>A little creative direction goes a long way.</strong><p>Describe camera movement, lighting, mood and subject to guide your result.</p></div><span className="tip-spark">✳</span></div>
