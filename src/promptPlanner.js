@@ -18,7 +18,7 @@ const vocab = {
     ["sky", ["sunset", "sunrise", "sun", "sky", "cloud", "rainbow"]],
     ["mountain", ["mountain", "hills", "snow", "landscape", "valley"]],
     ["dragon", ["dragon", "monster", "creature"]],
-    ["person", ["person", "man", "woman", "boy", "girl", "dancer", "hero", "character"]]
+    ["dogman", ["dog man", "man dog", "dog walking", "dog and man", "man and dog"]],\n    ["person", ["person", "man", "woman", "boy", "girl", "dancer", "hero", "character"]]
   ],
   actions: [
     ["chasing", ["chase", "chasing", "running after", "follow"]],
@@ -48,12 +48,34 @@ const vocab = {
     ["slow pan", ["pan left", "pan right", "slow pan"]]
   ]
 };
+// Lightweight multilingual phrase normalization for English, Hindi, Gujarati and Roman Gujarati.
+// Keep the original prompt for display; use normalized tokens only for scene/action intent matching.
+const multilingual = [
+  [/कुत्ता|કૂતરો|dog/gi, " dog "], [/आदमी|પુરુષ|માણસ|man|men/gi, " man "],
+  [/चलना|चलते|ચાલવું|ચાલતા|ચાલે|walking|walk/gi, " walking "],
+  [/बनाओ|बनाना|બનાવો|બનાવ|બનાવી|create|make/gi, " make "],
+  [/वीडियो|વિડિયો|video/gi, " video "], [/एनिमेशन|એનિમેશન|animation|animated/gi, " animation "],
+  [/बिल्ली|બિલાડી|cat/gi, " cat "], [/चूहा|ઉંદર|mouse/gi, " mouse "],
+  [/दौड़ना|દોડવું|દોડતા|running|run/gi, " running "],
+  [/खुश|મજેદાર|હાસ્ય|funny|cute|playful/gi, " playful "],
+  [/पेड़|ઝાડ|વૃક્ષ|tree|trees/gi, " trees "], [/जंगल|વન|જંગલ|forest/gi, " forest "],
+  [/पानी|પાણી|water/gi, " water "], [/समुद्र|દરિયો|સાગર|sea|ocean/gi, " ocean "],
+  [/आसमान|આકાશ|sky/gi, " sky "], [/पहाड़|પર્વત|ડુંગર|mountain/gi, " mountain "],
+  [/कार|ગાડી|કાર|car/gi, " car "], [/फूल|ફૂલ|flower/gi, " flower "],
+  [/उड़ना|ઉડવું|flying|fly/gi, " flying "], [/नाचना|નાચવું|dance|dancing/gi, " dancing "],
+  [/पीछा करना|પીછો કરવો|chasing|chase/gi, " chasing "]
+];
+export function normalizePromptIntent(prompt) {
+  let text = String(prompt || "").toLowerCase();
+  for (const [pattern, replacement] of multilingual) text = text.replace(pattern, replacement);
+  return text.replace(/[^\\p{L}\\p{N}]+/gu, " ").replace(/\\s+/g, " ").trim();
+}
 const matches = (text, entries) => entries.find(([, terms]) => terms.some(term => text.includes(term)))?.[0] || null;
 const titleCase = text => text.replace(/\b[a-z]/g, c => c.toUpperCase());
 
 export function planStoryboard(prompt, duration = 6, style = "Cinematic") {
   const original = String(prompt || "").trim();
-  const text = original.toLowerCase();
+  const text = normalizePromptIntent(original);
   const scene = matches(text, vocab.scenes) || "general";
   const action = matches(text, vocab.actions) || (/(animation|animated|video|make|create)/.test(text) ? "moving" : "still");
   const mood = matches(text, vocab.moods) || "cinematic";
@@ -93,6 +115,6 @@ export function planStoryboard(prompt, duration = 6, style = "Cinematic") {
     environment, action, actionPhrase, mood, camera, style, duration,
     visualKeywords: original.split(/[,.!?;]+/).map(s => s.trim()).filter(Boolean),
     beats, confidence: scene === "general" ? "low" : "rule-based",
-    title: titleCase(scene === "catmouse" ? "cat and mouse chase" : scene === "general" ? "your story" : scene + " scene")
+    title: titleCase(scene === "catmouse" ? "cat and mouse chase" : scene === "dogman" ? "man walking with dog" : scene === "general" ? "your story" : scene + " scene")
   };
 }
