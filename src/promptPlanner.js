@@ -122,11 +122,11 @@ export function planStoryboard(prompt, duration = 6, style = "Cinematic") {
     : action === "walking" ? "subject walks through the setting"
     : action === "rising" ? "subject or light rises into view"
     : action === "still" ? "scene holds with subtle ambient movement"
-    : "main elements move with gentle cinematic motion";
+    : buildActionForSubjects(subjects, action, "main elements move with gentle cinematic motion");
   const beats = [
-    { start: 0, end: .25, shot: "Establishing shot", direction: `Reveal ${environment}; set the mood and introduce ${scene}.` },
-    { start: .25, end: .75, shot: "Main action", direction: `${actionPhrase}; emphasize ${camera} and clear subject movement.` },
-    { start: .75, end: 1, shot: "Closing shot", direction: "Complete the action, settle the motion and finish on a clear visual moment." }
+    { start: 0, end: .25, shot: "Establishing shot", direction: `Reveal ${environment}; set the mood and introduce ${scene}.`, motion: { camera, ambient: true } },
+    { start: .25, end: .75, shot: "Main action", direction: `${actionPhrase}; emphasize ${camera} and clear subject movement.`, motion: { subjects, action, loop: true, gait: action === "walking" || action === "running" ? "alternating-cycle" : "continuous", camera } },
+    { start: .75, end: 1, shot: "Closing shot", direction: "Complete the action, settle the motion and finish on a clear visual moment.", motion: { camera, action: "settle", subjects } }
   ];
   return {
     version: "local-storyboard-v2", originalPrompt: original, normalizedPrompt: text, scene, subjects,
