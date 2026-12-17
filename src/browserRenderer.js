@@ -7,6 +7,7 @@ import { FFmpeg } from "@ffmpeg/ffmpeg";
 import { toBlobURL } from "@ffmpeg/util";
 import { planStoryboard } from "./promptPlanner.js";
 import { getCanvasDimensions } from "./renderDimensions.js";
+import { getRenderSettings } from "./renderConfig.js";
 
 const palettes = [
   ["#07142d", "#315d91", "#f0ac67"],
@@ -274,6 +275,8 @@ function drawFrame(ctx, width, height, prompt, style, seconds, t, elapsed = 0, r
   drawPromptScene(ctx, width, height, t, promptPlan, prompt, style, elapsed); ctx.restore();
 }
 export async function renderInBrowser({ prompt, duration, style, aspectRatio = "3:2", referenceFile = null, onProgress, signal }) {
+  const renderSettings = getRenderSettings(duration);
+  duration = renderSettings.duration;
   if (!("MediaRecorder" in window) || !HTMLCanvasElement.prototype.captureStream) {
     throw new Error("This browser doesn't support local video recording. Please use an updated Chrome or Edge browser.");
   }
@@ -300,7 +303,7 @@ export async function renderInBrowser({ prompt, duration, style, aspectRatio = "
   let recorder;
   let webm;
   try {
-    recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 1800000 });
+    recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: renderSettings.videoBitsPerSecond });
     const chunks = [];
     const finished = new Promise((resolve, reject) => {
       recorder.ondataavailable = event => { if (event.data.size) chunks.push(event.data); };
@@ -319,7 +322,7 @@ export async function renderInBrowser({ prompt, duration, style, aspectRatio = "
       const beat = plan.beats.find(item => t >= item.start && t < item.end) || plan.beats[2];
       ctx.fillStyle = "#ffffffcc"; ctx.font = "bold 16px system-ui,sans-serif"; ctx.textAlign = "center";
       ctx.fillText(beat.shot.toUpperCase(), canvas.width / 2, canvas.height * .91);
-      onProgress?.(Math.round((frame / frames) * 65), referenceImage ? "Animating your uploaded image with camera motion…" : "Rendering animation at 24 FPS…");
+      onProgress?.(Math.round((frame / frames) * 65), referenceImage ? "Animating your uploaded image with camera motion…" : "Rendering animation at 18 FPS for efficient local processing…");
       await new Promise(resolve => setTimeout(resolve, 1000 / fps));
     }
     if (recorder.state !== "inactive") recorder.stop();
