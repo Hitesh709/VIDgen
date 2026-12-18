@@ -71,7 +71,7 @@ def _frame(prompt, scene, scene_count, local_t, style, width=WIDTH, height=HEIGH
     drift = int(18 * math.sin(local_t * math.pi * 2))
     draw.polygon([(0, height*.65), (width*.2, height*.42),
                   (width*.42, height*.68), (width*.7, height*.38),
-                  (width, height*.62), (width, height), (0, HEIGHT)],
+                  (width, height*.62), (width, height), (0, height)],
                  fill=(12, 20, 32, 210))
     draw.polygon([(0, height*.78), (width*.25, height*.56+drift),
                   (width*.55, height*.77), (width*.8, height*.53-drift),
